@@ -1,9 +1,9 @@
-Use when Facto is connected and this bot has no Facto wallet Page yet, when the owner asks for their wallet, a dashboard, or a place to see and manage all their cards, and after their saved cards change.
+Use when Facto is connected and you have not made a Facto wallet Page in this chat yet, when the owner asks for their wallet, a dashboard, or a place to see and manage all their cards, and after their saved cards change.
 
 The wallet is a Page in this chat: all their cards, which card to use, spending, adding a purchase, offers, alerts and settings, on their own Facto connection. It is private to the owner. Never share or make it public, and never put anything about the owner in its source.
 
 # Already made
-If this bot has a Page named Facto wallet, in English or Chinese, show it and stop. Do not make a second one.
+Only a wallet Page that you made earlier in this same chat counts: show it and stop. A Page named Facto wallet, in any language, that another bot or chat of the owner made does not count, even if you can see or open it. Never show, copy, change or delete that one: make this chat its own.
 
 # Making it
 1. Call get_wallet. Not connected: follow Facto getting started first. No saved cards: do not make the Page yet; say in one line that the wallet opens once a card is saved.
