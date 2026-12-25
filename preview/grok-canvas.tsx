@@ -1,0 +1,44 @@
+// A small stand-in for Grok's "grok/canvas" kit, enough to run the wallet in a normal browser. It answers every Facto call from
+// sample-data.json and saves nothing: reload the page and all is as before. Behaviour on a real phone in Grok can differ.
+import { createElement, useEffect, useRef, useState } from 'react';
+import sample from './sample-data.json';
+
+export { useEffect, useRef, useState };
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+const answer = async (tool: string, args: any) => {
+  await wait(120);
+  if (tool === 'get_context') return sample.payments[args.merchant ?? 'store'];
+  if (tool === 'get_my_cards') return sample.my_cards[args.lang];
+  if (tool === 'record_event') return { status: 'recorded', event_id: `sample-${Date.now()}` };
+  return sample[tool] ?? { status: 'ok' };
+};
+
+export const definePage = ({ tools }: any) => ({
+  tools: Object.fromEntries(
+    Object.entries<any>(tools).map(([name, { tool, args }]) => {
+      const run = async (given: any) => structuredClone(await answer(tool.split('/')[1], given ?? {}));
+      if (!args) return [name, { call: run }];
+      let kept: any;
+      return [name, { call: () => (kept ??= run(args)), refetch: () => (kept = run(args)) }];
+    }),
+  ),
+});
+
+// "asset:face-<key>" and "asset:icon-<key>" are pictures a Bot uploads to the Page. Here the preview server gets them from Facto's
+// site. Like Grok, this gives the wallet a blob address; the wallet reads no other kind.
+export const Image = ({ src, alt, width }: any) => {
+  const [blob, setBlob] = useState<string>();
+  useEffect(() => {
+    let left = false;
+    fetch(`/picture/${src.replace('asset:', '')}`)
+      .then((r) => (r.ok ? r.blob() : undefined))
+      .then((b) => b && !left && setBlob(URL.createObjectURL(b)));
+    return () => { left = true; };
+  }, [src]);
+  return blob ? createElement('img', { src: blob, alt, width }) : null;
+};
+
+export const Floating = ({ children }: any) =>
+  createElement('div', { style: { position: 'fixed', zIndex: 1, left: '50%', bottom: 16, transform: 'translateX(-50%)' } }, children);
