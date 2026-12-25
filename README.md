@@ -37,13 +37,13 @@ A Bot changes three marked places in the file and nothing else:
 
 ### Use it
 
-You need Grok Bot and a Facto connection. If your Bot is not connected yet, add this custom connector and sign in:
+You need Grok Bot. Open the [Facto Wallet template](https://x.ai/bot/l3IJeKWg7ZBTPDMEHg75l) and choose **Add to Grok Bot**. The Bot helps you connect Facto and save your cards, then builds the wallet in the chat.
+
+To give the wallet to a Bot you already have, connect it to Facto with this custom connector, add the text of [`template/wallet-page.md`](template/wallet-page.md) as a skill, and ask for your wallet:
 
 ```
 https://facto-agent-beta.vercel.app/mcp
 ```
-
-Then give your Bot the text of [`template/wallet-page.md`](template/wallet-page.md) as a skill and ask it for your wallet.
 
 ### Run it on your computer
 
