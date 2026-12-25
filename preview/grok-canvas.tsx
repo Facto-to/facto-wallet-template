@@ -7,10 +7,27 @@ export { useEffect, useRef, useState };
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
+// The wallet reads rates and limits from the terms in Facto's answers, which Facto writes in Chinese whatever the wallet's language.
+// The sample data holds plain values; these are the four phrases the wallet looks for.
+const PERIOD = { month: '每月', 'half-year': '每半年', year: '每年' };
+const terms = ({ cashback, first_tier, limit, spend_limit, ...rule }: any) => ({
+  ...rule,
+  says: [
+    cashback && `返现 ${cashback}%`,
+    first_tier && `${first_tier}%`,
+    limit && `${PERIOD[limit.every]}最多 ${limit.most}`,
+    spend_limit && `额度：${spend_limit}`,
+  ].filter(Boolean),
+});
+const payment = ({ cards, campaigns }: any) => ({
+  cards: cards.map((card) => ({ ...card, rules: card.rules.map(terms) })),
+  campaigns: campaigns.map(terms),
+});
+
 const answer = async (tool: string, args: any) => {
   await wait(120);
-  if (tool === 'get_context') return sample.payments[args.merchant ?? 'store'];
-  if (tool === 'get_my_cards') return sample.my_cards[args.lang];
+  if (tool === 'get_context') return payment(sample.payments[args.merchant ?? 'store']);
+  if (tool === 'get_my_cards') return sample.my_cards;
   if (tool === 'record_event') return { status: 'recorded', event_id: `sample-${Date.now()}` };
   return sample[tool] ?? { status: 'ok' };
 };

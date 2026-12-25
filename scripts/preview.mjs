@@ -1,4 +1,4 @@
-// Serves the wallet with sample data. Open http://localhost:4173 (Chinese) or http://localhost:4173/?lang=en (English).
+// Serves the wallet with sample data at http://localhost:4173. Add ?lang=zh to see the wallet's own words in Chinese.
 // The page is built again on every load, so a change in src/ shows after a refresh.
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -34,7 +34,7 @@ const wallet = async (lang) => {
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const send = (status, type, body) => res.writeHead(status, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' }).end(body);
-  const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'zh';
+  const lang = url.searchParams.get('lang') === 'zh' ? 'zh' : 'en';
   try {
     if (url.pathname === '/') return send(200, 'text/html', (await readFile(`${root}preview/index.html`, 'utf8')).replace('/wallet.js', `/wallet.js?lang=${lang}`));
     if (url.pathname === '/wallet.js') return send(200, 'text/javascript', await wallet(lang));
@@ -48,4 +48,4 @@ createServer(async (req, res) => {
   } catch (error) {
     send(500, 'text/plain', String(error.message ?? error));
   }
-}).listen(port, '127.0.0.1', () => console.log(`Facto wallet with sample data: http://localhost:${port}  (English: http://localhost:${port}/?lang=en)`));
+}).listen(port, '127.0.0.1', () => console.log(`Facto wallet with sample data: http://localhost:${port}`));

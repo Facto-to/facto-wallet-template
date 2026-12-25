@@ -1,10 +1,8 @@
 # Facto Wallet for Grok Bot
 
-[简体中文](README.zh-CN.md)
-
 A credit and crypto card wallet that opens inside a Grok Bot chat. It shows every card you saved in Facto, which one pays the most back for a purchase, and how much extra you earned by using it. This repository holds the source of that wallet and the instructions a Bot follows to build it.
 
-![Four screens of the wallet with sample data: my cards, extra earned, worth a look, and one card](docs/screens-en.png)
+![Four screens of the wallet with sample data: my cards, extra earned, worth a look, and one card](docs/screens.png)
 
 <sub>Sample data. Rates and offers in the picture may be out of date.</sub>
 
@@ -15,7 +13,7 @@ A credit and crypto card wallet that opens inside a Grok Bot chat. It shows ever
 - **Worth a look.** Offers with the amount still left, benefits that changed, and where each card pays more.
 - **Settings.** Region, currency, time zone, alerts and what the Bot may do.
 - Add a purchase, and undo it, without leaving the chat.
-- Chinese and English.
+- The wallet's own words come in English and Chinese. The Bot picks the language of the chat.
 
 ## How it works
 
@@ -58,7 +56,7 @@ npm install
 npm run preview
 ```
 
-Open <http://localhost:4173> for Chinese or <http://localhost:4173/?lang=en> for English. The preview uses made-up data, needs no account and saves nothing. Card pictures are loaded from Facto's site, so without a network the cards show their names.
+Open <http://localhost:4173>. Add `?lang=zh` to see the wallet's own words in Chinese. The preview uses made-up data, needs no account and saves nothing. Card pictures are loaded from Facto's site, so without a network the cards show their names.
 
 The preview replaces Grok's kit with a small stand-in, so check anything about scrolling, the keyboard or closing the Page in the real app.
 
@@ -66,7 +64,7 @@ The preview replaces Grok's kit with a small stand-in, so check anything about s
 
 | Path | What it is |
 |---|---|
-| `src/wallet.canvas.tsx` | The source to read and edit |
+| `src/wallet.canvas.tsx` | The source to read and edit. The Chinese in it is the wallet's own words and the phrases it reads in Facto's answers |
 | `dist/facto-wallet.canvas.tsx` | The built file that Bots download. Do not edit it by hand |
 | `dist/SHA256SUMS` | Its checksum |
 | `template/wallet-page.md` | The instructions a Bot follows to build the Page |
