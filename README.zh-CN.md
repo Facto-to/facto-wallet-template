@@ -20,7 +20,7 @@
 ## 工作原理
 
 ```
-Grok Bot ──读取──▶ template/wallet-page.md ──下载──▶ dist/facto-wallet.canvas.tsx（固定版本，核对 sha256）
+Grok Bot ──读取──▶ template/wallet-page.md ──下载──▶ dist/facto-wallet.canvas.tsx（固定的一次提交，核对 sha256）
    │
    └─发布──▶ 用户聊天里的私有 Page ──调用──▶ Facto，使用用户自己的连接
 ```
@@ -85,11 +85,11 @@ Grok 会拒绝使用 `innerHTML`、`setAttribute`、`matchMedia`、`prefers-colo
 
 ### 发布新版本
 
-1. 修改 `src/wallet.canvas.tsx`，运行 `npm run build`。
-2. 在 `template/wallet-page.md` 里更新地址中的版本号和校验值。
-3. 运行 `npm run check`，提交后打上标签，例如 `v1.0.1`。
+1. 修改 `src/wallet.canvas.tsx`，运行 `npm run build`，提交 `src/` 和 `dist/`。
+2. 在 `template/wallet-page.md` 里，把地址换成这次提交的完整哈希，并更新校验值。
+3. 运行 `npm run check`，再提交一次。
 
-已经发布的标签不要移动。Bot 会核对校验值，内容不同就拒绝使用。已经在用户聊天里的钱包保持原样，直到用户让 Bot 重新制作。
+地址指向某一次提交，所以之后 `main` 上的改动不会意外影响到 Bot。Bot 还会核对校验值，内容不同就拒绝使用。已经在用户聊天里的钱包保持原样，直到用户让 Bot 重新制作。
 
 ## 隐私
 

@@ -13,6 +13,7 @@ const checks = [
   ['dist/ was built from src/', (await minify(source)) === dist],
   ['dist/SHA256SUMS matches', read('dist/SHA256SUMS').startsWith(sum)],
   ['template/wallet-page.md names this version of the file', read('template/wallet-page.md').includes(sum)],
+  ['its address names a full commit', /facto-wallet-template\/[0-9a-f]{40}\/dist\//.test(read('template/wallet-page.md'))],
   ['one pictures line, naming no card', count(/^const ASSETS = \["asset:none"\]; \/\/ pictures/gm) === 1],
   ['two language lines', count(/language 1 of 2/g) === 1 && count(/language 2 of 2/g) === 1],
   ['imports only grok/canvas', [...code.matchAll(/^import .* from (["'])(.+)\1/gm)].every((m) => m[2] === 'grok/canvas')],

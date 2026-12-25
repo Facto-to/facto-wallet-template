@@ -20,7 +20,7 @@ A credit and crypto card wallet that opens inside a Grok Bot chat. It shows ever
 ## How it works
 
 ```
-Grok Bot ──reads──▶ template/wallet-page.md ──downloads──▶ dist/facto-wallet.canvas.tsx (a tagged version, sha256 checked)
+Grok Bot ──reads──▶ template/wallet-page.md ──downloads──▶ dist/facto-wallet.canvas.tsx (one fixed commit, sha256 checked)
    │
    └─publishes──▶ a private Page in the owner's chat ──calls──▶ Facto, over the owner's own connection
 ```
@@ -85,11 +85,11 @@ Grok refuses Pages that use `innerHTML`, `setAttribute`, `matchMedia`, `prefers-
 
 ### Releasing a version
 
-1. Edit `src/wallet.canvas.tsx` and run `npm run build`.
-2. In `template/wallet-page.md`, update the version in the address and the checksum.
-3. Run `npm run check`, commit, and tag the commit, for example `v1.0.1`.
+1. Edit `src/wallet.canvas.tsx`, run `npm run build`, and commit `src/` and `dist/`.
+2. In `template/wallet-page.md`, put that commit's full hash in the address and the new checksum next to it.
+3. Run `npm run check` and commit.
 
-Never move a published tag. Bots check the checksum and refuse a file that differs. A wallet that is already in someone's chat stays as it is until its owner asks the Bot to rebuild it.
+The address names a commit, so later changes on `main` never reach a Bot by accident. Bots also check the checksum and refuse a file that differs. A wallet that is already in someone's chat stays as it is until its owner asks the Bot to rebuild it.
 
 ## Privacy
 
