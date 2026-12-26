@@ -122,11 +122,12 @@ label{display:block;margin-top:14px;font-size:14px;font-weight:500}label input{d
 @media(prefers-reduced-motion:reduce){:root{--still:1}*,::after{transition:none!important;animation:none!important}}
 #app :is(p,h1,ul){margin:0}#app .msg{margin-top:14px}`;
 
-const ISSUERS = ["binance","bingx","bitget-wallet","bybit","cashi","coca","crypto-com","decard","ethena","ether-fi","gate","infini","jupiter","kast","kem","metamask","minipay","morse","nexo","nsave","okx","plasma","pulsar","redotpay","solayer","solid","tangem","tria","tuyo","wirex"];
+const ISSUERS = ["binance","bingx","bitget-wallet","bybit","cashi","coca","crypto-com","decard","ethena","ether-fi","gate","infini","jupiter","kast","kem","metamask","minipay","morse","nexo","nsave","okx","plasma","pulsar","redotpay","solayer","solid","tangem","tria","tuyo","wirex"]; // also the order of the icons on asset:cards
 // Pictures this Page may hold; only those of the owner's cards are uploaded.
 const ASSETS = ["asset:none"]; // pictures: the asset names uploaded to this Page, at most 20
 // asset:cards holds every card face on one picture, 8 to a row in this order: for the list of cards to add, and for a card without its own picture.
-const SHEET = ["binance","bybit","cashi","coca","crypto-com-basic","crypto-com-plus","crypto-com-private-500k","crypto-com-private-50k","crypto-com-pro","decard-luminaries","ethena-pay--pro","ethena-pay--vip","ethena","ether-fi-core","ether-fi-luxe","ether-fi-pinnacle","ether-fi-vip","infini--lite","infini--max","infini--pro","kast-premium","kast-private","kast-standard","kem--digital","kem--gold","kem--onyx","kem--white","metamask","minipay","morse","nexo","nsave-essential","nsave-prestige","nsave-pro","okx","plasma-platinum","plasma-premium","plasma-standard","pulsar-free","pulsar-pro","pulsar-ultra","redotpay","solayer","solid-core","solid-prime","solid-ultra","tangem-basic","tangem-plus","tria-lite","tria-max","tria-pro","tuyo","wirex-one-base","wirex-one-bespoke","wirex-one-elite","wirex-one-premium","wirex-one-private","bingx","bitget-wallet","gate","jupiter"];
+// Its cells icons:1 and icons:2 hold the issuers' icons, 15 to a cell and 5 to a row.
+const SHEET = ["binance","bybit","cashi","coca","crypto-com-basic","crypto-com-plus","crypto-com-private-500k","crypto-com-private-50k","crypto-com-pro","decard-luminaries","ethena-pay--pro","ethena-pay--vip","ethena","ether-fi-core","ether-fi-luxe","ether-fi-pinnacle","ether-fi-vip","infini--lite","infini--max","infini--pro","kast-premium","kast-private","kast-standard","kem--digital","kem--gold","kem--onyx","kem--white","metamask","minipay","morse","nexo","nsave-essential","nsave-prestige","nsave-pro","okx","plasma-platinum","plasma-premium","plasma-standard","pulsar-free","pulsar-pro","pulsar-ultra","redotpay","solayer","solid-core","solid-prime","solid-ultra","tangem-basic","tangem-plus","tria-lite","tria-max","tria-pro","tuyo","wirex-one-base","wirex-one-bespoke","wirex-one-elite","wirex-one-premium","wirex-one-private","bingx","bitget-wallet","gate","jupiter","icons:1","icons:2"];
 
 const mount = (dock, askPictures) => {
 const zh = LANG === 'zh', T = (a, b) => (zh ? a : b);
@@ -317,8 +318,8 @@ const gestures = () => {
 // ── Pictures: the kit's Image reads this Page's assets; its picture is used in the wallet ──
 const pics = {};
 const pictures = async (want) => {
-  const faces = want.map((p) => p.face).filter((n) => n && !n.startsWith('cut:'));
-  const names = [...new Set([...faces, ...want.map((p) => p.icon).filter(Boolean)])];
+  const upload = (n) => n && n.startsWith('asset:'), faces = want.map((p) => p.face).filter(upload);
+  const names = [...new Set([...faces, ...want.map((p) => p.icon).filter(upload)])];
   // Grok drops a picture it has no room for and never asks again, so they come three at a time and lost ones are asked for anew.
   (async () => {
     for (let round = 0; round < 4 && !gone; round++) for (let left = names.filter((n) => !pics[n]); left.length && !gone;) {
@@ -343,15 +344,16 @@ const allCards = () => (sheetImage = sheetImage || (async () => {
   root.setProperty('--cards', `url("${i.src}")`); root.setProperty('--rows', rows);
   return { i, w: i.naturalWidth / 8, h: i.naturalHeight / rows };
 })().catch(() => (sheetImage = null)));
-/** A card just added has no picture of its own in this Page yet, so its face is cut out of that one. */
+/** Without a picture of its own in this Page, a card's face (cut:) and its issuer's icon (ico:) are cut out of that one. */
 const cutFaces = async (want) => {
-  const left = want.map((p) => p.face).filter((n) => n && n.startsWith('cut:') && !pics[n]);
+  const left = [...new Set(want.flatMap((p) => [p.face, p.icon]))].filter((n) => /^(cut|ico):/.test(n || '') && !pics[n]);
   if (!left.length) return;
   const all = await allCards();
   if (!all || gone) return;
   for (const n of left) {
-    const at = SHEET.indexOf(n.slice(4)), c = document.createElement('canvas'); c.width = all.w; c.height = all.h;
-    c.getContext('2d').drawImage(all.i, (at % 8) * all.w, Math.floor(at / 8) * all.h, all.w, all.h, 0, 0, all.w, all.h);
+    const key = n.slice(4), i = ISSUERS.indexOf(key), icon = n.startsWith('ico:'), at = SHEET.indexOf(icon ? `icons:${1 + Math.floor(i / 15)}` : key), c = document.createElement('canvas');
+    const w = icon ? all.w / 5 : all.w, height = icon ? w : all.h; c.width = w; c.height = height;
+    c.getContext('2d').drawImage(all.i, (at % 8) * all.w + (icon ? (i % 5) * w : 0), Math.floor(at / 8) * all.h + (icon ? Math.floor((i % 15) / 5) * w : 0), w, height, 0, 0, w, height);
     const b = await new Promise((r) => c.toBlob(r)); if (b) pics[n] = URL.createObjectURL(b);
   }
   if (S.wallet && !S.busy && !over()) draw();
@@ -407,14 +409,15 @@ const issuerOf = (pid) => ISSUERS.filter((x) => pid.startsWith(x)).sort((a, b) =
 const faceNames = (pid, hold = {}) => { const issuer = issuerOf(pid); return DESIGNS[issuer] ? [`${issuer}--${hold.design}`, `${issuer}--${DESIGNS[issuer]}`] : [`${pid}--${hold.version}`, pid, issuer]; };
 const pictureOf = (pid) => {
   const names = faceNames(pid, S.wallet.holdings.find((x) => x.product_id === pid)), all = hasSheet && names.find((n) => SHEET.includes(n));
-  return { face: known('face', names) || (all && 'cut:' + all), icon: known('icon', [pid, issuerOf(pid)]) };
+  const issuer = issuerOf(pid);
+  return { face: known('face', names) || (all && 'cut:' + all), icon: known('icon', [pid, issuer]) || (hasSheet && issuer && 'ico:' + issuer) };
 };
 /** A small card for a list: its place on the picture of all cards, or the first letter of its name. */
 const mini = (pid, name) => {
   const at = hasSheet ? SHEET.indexOf(faceNames(pid).find((n) => SHEET.includes(n))) : -1;
   return h('span', { class: 'mini', 'aria-hidden': true, style: at < 0 ? 'background-image:none,linear-gradient(#ececee,#ececee)' : `background-position:${((at % 8) / 7) * 100}% calc(${Math.floor(at / 8)} * 100% / (var(--rows, 2) - 1)),0 0` }, at < 0 && name[0]);
 };
-const look = (pid) => { const p = pictureOf(pid), face = pics[p.face]; return { face, icon: pics[p.icon] || face }; };
+const look = (pid) => { const p = pictureOf(pid); return { face: pics[p.face], icon: pics[p.icon] }; };
 const img = (src, alt = '') => h('img', { src, alt });
 const icon = (pid, name) => { const i = look(pid).icon; if (!i) return h('span', { class: 'ico', 'aria-hidden': true }, (name || '?')[0]); const e = img(i); e.className = 'ico'; return e; };
 const nameOf = (pid) => (S.cards.find((c) => c.product_id === pid) || { name: pid }).name;
@@ -430,7 +433,7 @@ const load = async (first) => {
     if (!Array.isArray(wallet.holdings) || !Array.isArray(cards.cards)) throw new Error('unexpected result');
     const sheet = sheetFrom(await more, cards.cards);
     Object.assign(S, { wallet, cards: cards.cards, brands: (cards.cards_to_add || []).filter((b) => b.cards.length), sheet });
-    const want = cards.cards.map((c) => pictureOf(c.product_id));
+    const want = [...cards.cards, ...((wallet.extra_earned || {}).items || [])].map((c) => pictureOf(c.product_id));
     await Promise.all([pictures(want), fit()]); cutFaces(want).then(() => hasSheet && !pics[CARDS] && !gone && pictures([{ icon: CARDS }]));
   } catch (e) { if (!S.wallet) { S.error = why(e); S.preview = !!e && e.code === 'not_allowed'; if (S.preview) pictures(COVER.map((face) => ({ face }))); } else toast(T('没能更新，现在显示的是刚才的数据。', 'Could not refresh. These are the earlier figures.')); }
   S.busy = false; if (over()) { const mine = turn; await wait(MS + 200); if (mine !== turn) return; } if (!gone) draw();
