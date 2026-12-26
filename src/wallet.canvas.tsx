@@ -717,7 +717,7 @@ const ask = (title, text, yes, run) => {
   const close = sheet(title, text, [msg, h('div', { class: 'two' }, no, ok)]);
 };
 
-// ── Adding cards: every card Facto knows, brand by brand; a brand with several tiers opens in place ──
+// ── Adding cards: every card Facto knows, brand by brand; a brand with several tiers opens in place, and more than one can be picked ──
 const squash = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const addCards = () => {
   const title = T('添加新卡', 'Add a card');
@@ -725,9 +725,11 @@ const addCards = () => {
   allCards();
   const picks = new Map(), rows = [], save = h('button', { class: 'btn main' }), msg = h('p', { class: 'msg', role: 'alert' });
   const count = () => { const n = picks.size; save.disabled = !n; save.textContent = n > 1 ? T(`添加这 ${n} 张卡`, `Add ${n} cards`) : T('添加', 'Add card'); };
-  const waits = (p) => p && p.card.ask && p.version === undefined;
+  // One pick per card, by its id: someone can hold several tiers of one brand.
+  const waits = (p) => p.card.ask && p.version === undefined;
   let open = null;
-  const show = (row) => { const was = open; open = row; for (const r of [was, row]) if (r) r.paint(); if (row && row !== was) setTimeout(() => row.el.scrollIntoView({ block: 'nearest', behavior: still() ? 'instant' : 'smooth' }), 260); };
+  const reveal = (row) => setTimeout(() => open === row && row.el.scrollIntoView({ block: 'nearest', behavior: still() ? 'instant' : 'smooth' }), 260);
+  const show = (row) => { const was = open; open = row; for (const r of [was, row]) if (r) r.paint(); if (row && row !== was) reveal(row); };
   for (const b of S.brands) {
     const free = b.cards.filter((c) => !c.saved), one = b.cards.length === 1, asks = !one || b.cards[0].ask, full = (c) => (c.tier && c.tier !== b.brand ? c.tier : '');
     const row = { b, words: squash([b.brand, ...b.cards.map((c) => `${b.brand} ${c.tier}`), ...b.cards.map((c) => c.product_id)].join('|')) };
@@ -736,24 +738,34 @@ const addCards = () => {
       if (document.activeElement && document.activeElement.matches('input') && own) document.activeElement.blur();
       msg.textContent = '';
       if (asks) return show(open === row ? null : row);
-      if (picks.has(b)) picks.delete(b); else picks.set(b, { card: b.cards[0] });
+      const c = b.cards[0];
+      if (picks.has(c.product_id)) picks.delete(c.product_id); else picks.set(c.product_id, { row, card: c });
       row.paint(); count();
     } }, pic, h('span', { class: 'grow' }, h('b', {}, b.brand), sub), h('span', { class: 'tick', 'aria-hidden': true }, svg('check', 14)), asks && free.length > 0 && svg('next', 16));
     const chip = (text, on, run, off) => h('button', { type: 'button', 'data-on': on, disabled: off, onclick: () => { msg.textContent = ''; run(); count(); } }, text);
     row.paint = () => {
-      const p = picks.get(b), shown = p ? p.card : free[0] || b.cards[0], is = open === row, had = b.cards.filter((c) => c.saved);
-      const chosen = p && p.version && p.card.ask.options.find((o) => o.value === p.version);
+      const mine = b.cards.map((c) => picks.get(c.product_id)).filter(Boolean), last = mine.find((p) => p.card.product_id === row.last) || mine[0], shown = last ? last.card : free[0] || b.cards[0], is = open === row, had = b.cards.filter((c) => c.saved);
+      const answer = (p) => p.version && p.card.ask.options.find((o) => o.value === p.version).label;
       if (pic.dataset.pid !== shown.product_id) { pic.dataset.pid = shown.product_id; pic.replaceChildren(mini(shown.product_id, b.brand)); }
-      sub.textContent = !free.length ? T('已经在钱包里', 'Already in your wallet') : p ? [full(p.card), chosen && chosen.label, waits(p) && T('还要选一项', 'One more choice')].filter(Boolean).join(' · ') : had.length ? T(`已有 ${had.map(full).join('、')}`, `You have ${had.map(full).join(', ')}`) : one ? full(b.cards[0]) : T(`${b.cards.length} 个等级`, `${b.cards.length} tiers`);
+      sub.textContent = !free.length ? T('已经在钱包里', 'Already in your wallet') : mine.length ? [mine.map((p) => full(p.card)).filter(Boolean).join(T('、', ', ')), mine.length === 1 && answer(mine[0]), mine.some(waits) && T('还要选一项', 'One more choice')].filter(Boolean).join(' · ') : had.length ? T(`已有 ${had.map(full).join('、')}`, `You have ${had.map(full).join(', ')}`) : one ? full(b.cards[0]) : T(`${b.cards.length} 个等级`, `${b.cards.length} tiers`);
       sub.style.display = sub.textContent ? '' : 'none';
-      for (const [el, k, v] of [[btn, 'on', p], [btn, 'open', is], [more, 'open', is]]) if (v) el.dataset[k] = ''; else delete el.dataset[k];
-      btn.ariaPressed = asks ? null : String(!!p); btn.ariaExpanded = asks ? String(is) : null; more.inert = !is;
-      const card = one ? b.cards[0] : p && p.card;
+      for (const [el, k, v] of [[btn, 'on', mine.length], [btn, 'open', is], [more, 'open', is]]) if (v) el.dataset[k] = ''; else delete el.dataset[k];
+      btn.ariaPressed = asks ? null : String(!!mine.length); btn.ariaExpanded = asks ? String(is) : null; more.inert = !is;
+      const tier = (c) => chip(c.saved ? T(`${c.tier} 已有`, `${c.tier} saved`) : c.tier, picks.has(c.product_id), () => {
+        if (!picks.delete(c.product_id)) { picks.set(c.product_id, { row, card: c }); row.last = c.product_id; if (c.ask) reveal(row); }
+        row.paint();
+      }, c.saved);
+      const question = (c) => {
+        const p = picks.get(c.product_id);
+        return [h('p', {}, one ? c.ask.question : `${c.tier} · ${c.ask.question}`), h('div', { class: 'opts' }, [...c.ask.options, { value: '', label: T('不确定', 'Not sure') }].map((o) => chip(o.label, p && p.version === o.value, () => {
+          if (one && p && p.version === o.value) picks.delete(c.product_id); else picks.set(c.product_id, { row, card: c, version: o.value });
+          if (one) show(null); else row.paint();
+        })))];
+      };
       if (is) body.replaceChildren(...[
-        !one && h('p', {}, T('App 里显示的等级', 'Your tier, as shown in the card’s app')),
-        !one && h('div', { class: 'opts' }, b.cards.map((c) => chip(c.saved ? T(`${c.tier} 已有`, `${c.tier} saved`) : c.tier, p && p.card === c, () => { if (p && p.card === c) { picks.delete(b); return row.paint(); } picks.set(b, { card: c }); if (c.ask) row.paint(); else show(null); }, c.saved))),
-        card && card.ask && h('p', {}, card.ask.question),
-        card && card.ask && h('div', { class: 'opts' }, [...card.ask.options, { value: '', label: T('不确定', 'Not sure') }].map((o) => chip(o.label, p && p.version === o.value, () => { if (one && p && p.version === o.value) { picks.delete(b); return row.paint(); } picks.set(b, { card, version: o.value }); show(null); }))),
+        !one && h('p', {}, T('App 里显示的等级，可以多选', 'Your tier, as shown in the card’s app. Pick more than one if you hold them.')),
+        !one && h('div', { class: 'opts' }, b.cards.map(tier)),
+        ...(one ? b.cards : mine.map((p) => p.card)).filter((c) => c.ask).flatMap(question),
       ].filter(Boolean));
     };
     row.el = h('div', {}, btn, more); row.paint(); rows.push(row);
@@ -764,9 +776,9 @@ const addCards = () => {
   find.addEventListener('input', filter); find.addEventListener('keydown', enter(() => find.blur())); filter(); count();
   save.addEventListener('click', async () => {
     if (save.disabled) return;
-    const left = rows.find((x) => waits(picks.get(x.b)));
-    if (left) { find.value = ''; filter(); show(left); msg.textContent = T(`${left.b.brand} 还要选一项。`, `${left.b.brand} needs one more choice.`); return; }
-    const mine = [...picks.values()], ids = mine.map((p) => p.card.product_id);
+    const mine = [...picks.values()], left = mine.find(waits);
+    if (left) { const name = [left.row.b.brand, left.card.tier === left.row.b.brand ? '' : left.card.tier].filter(Boolean).join(' '); find.value = ''; filter(); show(left.row); msg.textContent = T(`${name} 还要选一项。`, `${name} needs one more choice.`); return; }
+    const ids = mine.map((p) => p.card.product_id);
     save.disabled = true; save.textContent = T('正在添加', 'Adding'); msg.textContent = '';
     try {
       const r = await facto('save_profile', { source: 'user_confirm', holdings: mine.map((p) => ({ product_id: p.card.product_id, ...(p.version ? { version: p.version } : {}) })) });
