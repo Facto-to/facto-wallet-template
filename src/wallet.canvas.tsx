@@ -108,6 +108,8 @@ label{display:block;margin-top:14px;font-size:14px;font-weight:500}label input{d
 .more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .36s var(--ease),opacity .24s}.more[data-open]{grid-template-rows:1fr;opacity:1}.more>div{min-height:0;overflow:hidden}.more p{padding:2px 0 8px;font-size:13px;line-height:18px;color:var(--muted)}
 .opts{display:flex;flex-wrap:wrap;gap:8px;padding:1px 1px 14px}.opts button{min-height:40px;padding:8px 15px;border-radius:20px;background:linear-gradient(#f3f3f4,#f3f3f4);font-size:15px;line-height:20px;transition:scale .42s var(--press)}.opts button:active:not(:disabled){scale:.95}.opts button[data-on]{background:linear-gradient(#1c1c1c,#1c1c1c);color:#fff}.opts button:disabled{color:#a4a4a9;cursor:default}
 .sheet[data-list]{display:flex;flex-direction:column}.sheet[data-list]>.btn{flex:none;min-height:52px;margin-top:10px;font-size:16px}.sheet[data-list]>.msg{flex:none;margin-top:10px}
+.lead{padding:16px 0 6px;font-size:13px;line-height:18px;color:var(--muted)}.pick>.lead{border:0}.brand.slim{min-height:52px}.brand.slim+.brand.slim{border-top:1px solid #f0f0f0}.brand.slim:not([data-on])>.tick{visibility:hidden}.brand.slim>.sub{flex:none}
+.set{min-height:54px;font-size:16px}.set>span:first-child{flex:none}.set>.grow{color:var(--muted);text-align:right}.set>.grow[data-none]{color:#a4a4a9}.set>svg{flex:none;margin-left:-4px;color:#b0b0b6}
 .toast{position:fixed;z-index:30;left:50%;bottom:96px;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:22px;background:linear-gradient(#222,#222);color:#fff;font-size:14px;line-height:20px;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateX(-50%)}.toast button{flex:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .full{display:grid;place-content:center;justify-items:center;gap:8px;padding:72px 28px;text-align:center}.full p{color:var(--muted);max-width:300px;text-wrap:balance}.full .btn{width:auto;margin-top:10px}
 .sk{border-radius:16px;background:linear-gradient(90deg,#ebebeb 25%,#f3f3f3 50%,#ebebeb 75%);background-size:200% 100%;animation:sk 1.4s linear infinite}@keyframes sk{to{background-position:-200% 0}}
@@ -304,13 +306,6 @@ const gestures = () => {
     show(0); setTimeout(() => { if (!from && !busy) ease(false); }, 520);
   };
   on(document, 'touchend', end); on(document, 'touchcancel', end);
-  // A keyboard covers the lower part of the frame without a word to the page, so a field being filled moves near the top.
-  let room;
-  on(document, 'focusin', (e) => {
-    if (!own || !e.target.matches('#app input')) return;
-    clearTimeout(room); app.style.paddingBottom = own + 'px'; toY(top() + e.target.getBoundingClientRect().top - V.top - 110, true);
-  });
-  on(document, 'focusout', () => { room = setTimeout(() => { app.style.paddingBottom = ''; }, 250); });
   on(window, 'resize', refit);
   return () => off.forEach((f) => f());
 };
@@ -424,7 +419,7 @@ const nameOf = (pid) => (S.cards.find((c) => c.product_id === pid) || { name: pi
 const faceIn = (c) => { const f = look(c.product_id).face; return f ? img(f, c.name) : h('span', { class: 'plain' }, icon(c.product_id, c.name), h('b', {}, c.name)); };
 
 // ── State ──
-const S = { page: 'home', pid: null, wallet: null, cards: [], brands: [], sheet: null, added: [], alerts: null, scopes: null, busy: false, error: null };
+const S = { page: 'home', pid: null, wallet: null, cards: [], brands: [], sheet: null, draft: null, added: [], alerts: null, scopes: null, busy: false, error: null };
 const load = async (first) => {
   S.busy = true; S.error = null; S.preview = false; if (first) draw(); else old = new Set(Object.keys(READS));
   try {
@@ -722,6 +717,14 @@ const ask = (title, text, yes, run) => {
 
 // ── Adding cards: every card Facto knows, brand by brand; a brand with several tiers opens in place, and more than one can be picked ──
 const squash = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+/** A search field over a list. Each row has its element and the words it is found by; a heading (no words) shows only while nothing is typed. */
+const searchList = (rows, label, nothing) => {
+  const none = h('p', { class: 'none', style: 'padding:28px 0;text-align:center' }, nothing), list = h('div', { class: 'pick' }, rows.map((x) => x.el), none);
+  const find = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', placeholder: label, 'aria-label': label, enterKeyHint: 'search', 'data-first': !own });
+  const filter = () => { const q = squash(find.value); let n = 0; for (const x of rows) { const ok = x.words == null ? !q : x.words.includes(q) && !(q && x.again); x.el.style.display = ok ? '' : 'none'; if (ok && x.words != null) n++; } none.style.display = n ? 'none' : ''; list.scrollTop = 0; };
+  find.addEventListener('input', filter); find.addEventListener('keydown', enter(() => find.blur())); filter();
+  return { field: h('label', { class: 'find' }, svg('find', 18), find), list, clear: () => { find.value = ''; filter(); } };
+};
 const addCards = () => {
   const title = T('添加新卡', 'Add a card');
   if (!S.brands.length) return sheet(title, T('直接告诉 Bot 你有哪些卡，它会存好，再刷新一下就能看到。', 'Tell your Bot which cards you have. It saves them, and they show here after a refresh.'), []);
@@ -773,14 +776,11 @@ const addCards = () => {
     };
     row.el = h('div', {}, btn, more); row.paint(); rows.push(row);
   }
-  const none = h('p', { class: 'none', style: 'padding:28px 0;text-align:center' }, T('Facto 还没有收录这张卡。', 'Facto does not have this card yet.')), list = h('div', { class: 'pick' }, rows.map((x) => x.el), none);
-  const find = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', placeholder: T('搜索卡或发卡方', 'Search cards'), 'aria-label': T('搜索卡或发卡方', 'Search cards'), enterKeyHint: 'search', 'data-first': !own });
-  const filter = () => { const q = squash(find.value); let n = 0; for (const x of rows) { const ok = x.words.includes(q); x.el.style.display = ok ? '' : 'none'; n += ok; } none.style.display = n ? 'none' : ''; list.scrollTop = 0; };
-  find.addEventListener('input', filter); find.addEventListener('keydown', enter(() => find.blur())); filter(); count();
+  const { field, list, clear } = searchList(rows, T('搜索卡或发卡方', 'Search cards'), T('Facto 还没有收录这张卡。', 'Facto does not have this card yet.')); count();
   save.addEventListener('click', async () => {
     if (save.disabled) return;
     const mine = [...picks.values()], left = mine.find(waits);
-    if (left) { const name = [left.row.b.brand, left.card.tier === left.row.b.brand ? '' : left.card.tier].filter(Boolean).join(' '); find.value = ''; filter(); show(left.row); msg.textContent = T(`${name} 还要选一项。`, `${name} needs one more choice.`); return; }
+    if (left) { const name = [left.row.b.brand, left.card.tier === left.row.b.brand ? '' : left.card.tier].filter(Boolean).join(' '); clear(); show(left.row); msg.textContent = T(`${name} 还要选一项。`, `${name} needs one more choice.`); return; }
     const ids = mine.map((p) => p.card.product_id);
     save.disabled = true; save.textContent = T('正在添加', 'Adding'); msg.textContent = '';
     try {
@@ -795,7 +795,7 @@ const addCards = () => {
       if (!still()) els.forEach((x, i) => { const f = play(x, [{ opacity: 0, translate: '0 60px', scale: 0.94 }, { opacity: 1, translate: '0 0', scale: 1 }], { delay: 80 * i, fill: 'backwards' }); f.onfinish = () => f.cancel(); });
     } catch (e) { msg.textContent = lost(e); count(); }
   });
-  const close = sheet(title, null, [h('label', { class: 'find' }, svg('find', 18), find), list, msg, save], 'list');
+  const close = sheet(title, null, [field, list, msg, save], 'list');
 };
 
 // ── Pages ──
@@ -956,24 +956,48 @@ const gainPage = () => {
   return [plainBar(T('多赚了多少', 'Extra earned')), h('main', { class: 'col', style: x && x.expected != null ? '' : 'flex:1' }, body), tabs()];
 };
 const SCOPES = { 'wallet:read': ['读取你保存的卡、会员和消费记录', 'Read your saved cards, memberships and spending records'], 'wallet:write': ['保存和修改你的卡、会员和消费记录', 'Save and change your cards, memberships and spending records'], alerts: ['提醒你该用哪张卡', 'Send you alerts about which card to use'], background: ['你不在时查找更划算的选择', 'Check for better options while you are away'], email: ['读取你另外授权的扣款邮件', 'Read the charge emails you authorize separately'], contribute: ['把返现差异交给团队核对，不带你的身份', 'Send cashback differences, without your identity, to the team to check'], conversion: ['记录你申请或开始使用新卡', 'Record when you apply for or start using a new card'] };
+// ── Region, currency and time zone: picked from a list, never typed ──
+const REGIONS = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+const CURRENCIES = 'AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW'.split(' ');
+// Zones people look for by city; every other zone the device knows follows under its own name, without the old names of these.
+const CITIES = [['Asia/Shanghai', '上海、北京', 'Shanghai, Beijing'], ['Asia/Hong_Kong', '香港', 'Hong Kong'], ['Asia/Taipei', '台北', 'Taipei'], ['Asia/Singapore', '新加坡', 'Singapore'], ['Asia/Tokyo', '东京', 'Tokyo'], ['Asia/Seoul', '首尔', 'Seoul'], ['Asia/Bangkok', '曼谷', 'Bangkok'], ['Asia/Ho_Chi_Minh', '胡志明市', 'Ho Chi Minh City'], ['Asia/Jakarta', '雅加达', 'Jakarta'], ['Asia/Kuala_Lumpur', '吉隆坡', 'Kuala Lumpur'], ['Asia/Manila', '马尼拉', 'Manila'], ['Asia/Kolkata', '孟买、新德里', 'Mumbai, New Delhi'], ['Asia/Dubai', '迪拜', 'Dubai'], ['Asia/Riyadh', '利雅得', 'Riyadh'], ['Europe/Istanbul', '伊斯坦布尔', 'Istanbul'], ['Europe/Moscow', '莫斯科', 'Moscow'], ['Europe/Athens', '雅典', 'Athens'], ['Europe/Kyiv', '基辅', 'Kyiv'], ['Africa/Cairo', '开罗', 'Cairo'], ['Africa/Johannesburg', '约翰内斯堡', 'Johannesburg'], ['Europe/Berlin', '柏林', 'Berlin'], ['Europe/Paris', '巴黎', 'Paris'], ['Europe/Madrid', '马德里', 'Madrid'], ['Europe/Rome', '罗马', 'Rome'], ['Europe/Zurich', '苏黎世', 'Zurich'], ['Europe/Amsterdam', '阿姆斯特丹', 'Amsterdam'], ['Africa/Lagos', '拉各斯', 'Lagos'], ['Europe/London', '伦敦', 'London'], ['Europe/Lisbon', '里斯本', 'Lisbon'], ['America/Sao_Paulo', '圣保罗', 'São Paulo'], ['America/Argentina/Buenos_Aires', '布宜诺斯艾利斯', 'Buenos Aires'], ['America/New_York', '纽约', 'New York'], ['America/Toronto', '多伦多', 'Toronto'], ['America/Bogota', '波哥大', 'Bogotá'], ['America/Chicago', '芝加哥', 'Chicago'], ['America/Mexico_City', '墨西哥城', 'Mexico City'], ['America/Denver', '丹佛', 'Denver'], ['America/Phoenix', '凤凰城', 'Phoenix'], ['America/Los_Angeles', '洛杉矶、旧金山', 'Los Angeles, San Francisco'], ['America/Vancouver', '温哥华', 'Vancouver'], ['America/Anchorage', '安克雷奇', 'Anchorage'], ['Pacific/Honolulu', '檀香山', 'Honolulu'], ['Australia/Perth', '珀斯', 'Perth'], ['Australia/Sydney', '悉尼、墨尔本', 'Sydney, Melbourne'], ['Pacific/Auckland', '奥克兰', 'Auckland']];
+const USUAL = { region: ['CN', 'HK', 'SG', 'US', 'GB', 'JP', 'AE'], settlement_currency: ['USD', 'EUR', 'GBP', 'CNY', 'HKD', 'SGD', 'JPY'] };
+const inWords = (type, lang) => { try { const d = new Intl.DisplayNames([lang], { type }); return (c) => { try { return d.of(c) || c; } catch (e) { return c; } }; } catch (e) { return (c) => c; } };
+const offsetOf = (zone) => { try { return new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((x) => x.type === 'timeZoneName').value; } catch (e) { return ''; } };
+const cityOf = (zone) => { const c = CITIES.find((x) => x[0] === zone); return c ? c[zh ? 1 : 2] : zone.split('/').pop().replace(/_/g, ' '); };
+/** The choices for one setting: a value, its name, the small text beside it, and more words to find it by. */
+const choicesOf = (key) => {
+  if (key === 'timezone') {
+    let all = []; try { all = Intl.supportedValuesOf('timeZone'); } catch (e) { /* an older phone has the cities only */ }
+    const mine = Intl.DateTimeFormat().resolvedOptions().timeZone, one = (z) => ({ v: z, name: cityOf(z), sub: offsetOf(z), more: z + ((CITIES.find((x) => x[0] === z) || []).slice(1).join(' ')) });
+    return [[T('这台设备的时区', 'This device'), mine ? [one(mine)] : []], [T('常用城市', 'Cities'), CITIES.map((x) => one(x[0]))], [T('其他时区', 'Other time zones'), all.filter((z) => z.includes('/') && !/^Etc|Calcutta|Saigon|Kiev|^America\/Buenos_Aires/.test(z) && !CITIES.some((x) => x[0] === z)).map((z) => ({ v: z, name: cityOf(z), sub: z.split('/')[0], more: z }))]];
+  }
+  const type = key === 'region' ? 'region' : 'currency', name = inWords(type, LANG), en = inWords(type, 'en'), one = (c) => ({ v: c, name: name(c), sub: c, more: en(c) });
+  return [[T('常用', 'Common'), USUAL[key].map(one)], [T('全部', 'All'), (key === 'region' ? REGIONS : CURRENCIES).map(one).sort((a, b) => a.name.localeCompare(b.name, LANG))]];
+};
+const nameFor = (key, v) => !v ? T('请选择', 'Choose') : key === 'timezone' ? [cityOf(v), offsetOf(v)].filter(Boolean).join(' ') : key === 'region' ? inWords('region', LANG)(v) : `${inWords('currency', LANG)(v)} ${v}`;
+const choose = (title, key, now, done) => {
+  const seen = new Set(), rows = [];
+  for (const [head, list] of choicesOf(key)) {
+    if (list.length) rows.push({ el: h('p', { class: 'lead' }, head) });
+    for (const c of list) {
+      // Shown again under its own heading, a choice is found once.
+      const again = seen.has(c.v); seen.add(c.v);
+      rows.push({ again, words: squash(`${c.name}|${c.v}|${c.more}`), el: h('button', { class: 'brand slim', type: 'button', 'data-on': c.v === now, 'aria-pressed': String(c.v === now), onclick: () => { close(); if (c.v !== now) done(c.v); } }, h('span', { class: 'grow' }, h('b', {}, c.name)), h('span', { class: 'sub' }, c.sub), h('span', { class: 'tick', 'aria-hidden': true }, svg('check', 14))) });
+    }
+  }
+  const { field, list } = searchList(rows, T('搜索', 'Search'), T('没有找到。', 'Nothing found.')), close = sheet(title, null, [field, list], 'list');
+};
 const settingsPage = () => {
-  const p = S.wallet.profile || {}, a = S.scopes, msg = h('p', { class: 'msg', role: 'alert' });
-  const f = (label, v, ph, max) => { const i = h('input', { value: v || '', placeholder: ph, maxlength: max, autocomplete: 'off', autocapitalize: 'off' }); return [h('label', {}, label, i), i]; };
-  const [l1, region] = f(T('地区', 'Region'), p.region, 'US / CN', 2), [l2, cur] = f(T('结算货币', 'Settlement currency'), p.settlement_currency, 'USD', 3), [l3, tz] = f(T('时区', 'Time zone'), p.timezone, 'America/New_York', 60), save = h('button', { class: 'btn main', style: 'width:auto;margin-top:16px' }, T('保存', 'Save'));
-  const send = async () => {
-    if (save.disabled) return; msg.textContent = '';
-    const zone = tz.value.trim(), re = region.value.trim().toUpperCase(), cu = cur.value.trim().toUpperCase();
-    try { if (zone) new Intl.DateTimeFormat('en', { timeZone: zone }); } catch (e) { msg.textContent = T('没有这个时区，写法像 Asia/Shanghai。', 'That time zone does not exist. Write it like America/New_York.'); return; }
-    if (re && !/^[A-Z]{2}$/.test(re)) { msg.textContent = T('地区用两个字母，比如 CN。', 'Use two letters for the region, such as US.'); return; }
-    if (cu && !/^[A-Z]{3}$/.test(cu)) { msg.textContent = T('货币用三个字母，比如 USD。', 'Use three letters for the currency, such as USD.'); return; }
-    const profile = { ...(re && { region: re }), ...(cu && { settlement_currency: cu }), ...(zone && { timezone: zone }) };
-    if (!Object.keys(profile).length) return;
-    save.disabled = true;
-    try { const r = await facto('save_profile', { source: 'user_confirm', profile }); if (r.status !== 'saved') throw new Error('not saved'); toast(T('已保存', 'Saved')); await load(); } catch (e) { msg.textContent = lost(e); }
+  const saved = S.wallet.profile || {}, p = { ...saved, ...S.draft }, a = S.scopes, msg = h('p', { class: 'msg', role: 'alert' });
+  const row = (key, label) => h('button', { class: 'line set', type: 'button', onclick: () => choose(label, key, p[key], (v) => { S.draft = { ...S.draft, [key]: v }; if (saved[key] === v) delete S.draft[key]; draw(); }) }, h('span', {}, label), h('span', { class: 'grow', 'data-none': !p[key] }, nameFor(key, p[key])), svg('next', 16));
+  const changed = Object.keys(S.draft || {}).length > 0, save = h('button', { class: 'btn main', style: 'margin-top:12px' }, T('保存', 'Save'));
+  save.addEventListener('click', async () => {
+    if (save.disabled) return; msg.textContent = ''; save.disabled = true;
+    try { const r = await facto('save_profile', { source: 'user_confirm', profile: S.draft }); if (r.status !== 'saved') throw new Error('not saved'); S.draft = null; toast(T('已保存', 'Saved')); await load(); } catch (e) { msg.textContent = lost(e); }
     save.disabled = false;
-  };
-  save.addEventListener('click', send);
-  const form = h('div', { onkeydown: enter(send) }, l1, l2, l3, msg, save);
+  });
+  const form = [row('region', T('地区', 'Region')), row('settlement_currency', T('结算货币', 'Settlement currency')), row('timezone', T('时区', 'Time zone')), msg, changed && save];
   const off = (scope, name) => ask(scope === 'all' ? T('断开这个 Bot？', 'Disconnect this Bot?') : T('关闭这项权限？', 'Turn off this permission?'), scope === 'all' || scope === 'wallet:read' ? T('关闭后这个页面也读不到你的卡。要恢复，需要重新连接 Facto。', 'This page will no longer see your cards. To undo it, connect Facto again.') : T(`${name}。要恢复，需要重新连接 Facto。`, `${name}. To undo it, connect Facto again.`), scope === 'all' ? T('断开', 'Disconnect') : T('关闭', 'Turn off'), async () => { await facto('manage_access', { action: 'revoke', scope }); S.scopes = null; draw(); access(); toast(T('已关闭', 'Turned off')); });
   const pages = (S.wallet.web_pages && S.wallet.web_pages.pages) || [], web = (pages.find((x) => x.name === 'Settings') || {}).url;
   return [plainBar(T('设置', 'Settings')), h('main', { class: 'col' },

@@ -24,9 +24,10 @@ const payment = ({ cards, campaigns }: any) => ({
   campaigns: campaigns.map(terms),
 });
 
-// Cards added or removed in the wallet, kept in memory.
-const saveCards = ({ holdings = [], remove_holdings = [] }: any) => {
+// Cards and settings changed in the wallet, kept in memory.
+const save = ({ holdings = [], remove_holdings = [], profile = {} }: any) => {
   const { get_wallet: wallet, my_cards: mine }: any = sample;
+  Object.assign(wallet.profile, profile);
   const known = mine.cards_to_add.flatMap(({ brand, cards }) => cards.map((card) => ({ brand, card })));
   for (const { product_id, version = null } of holdings) {
     const { brand, card } = known.find((k) => k.card.product_id === product_id);
@@ -42,7 +43,7 @@ const saveCards = ({ holdings = [], remove_holdings = [] }: any) => {
 
 const answer = async (tool: string, args: any) => {
   await wait(120);
-  if (tool === 'save_profile') return saveCards(args);
+  if (tool === 'save_profile') return save(args);
   if (tool === 'get_context') return payment(sample.payments[args.merchant ?? 'store']);
   if (tool === 'get_my_cards') return sample.my_cards;
   if (tool === 'record_event') return { status: 'recorded', event_id: `sample-${Date.now()}` };
