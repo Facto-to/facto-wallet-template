@@ -1,5 +1,5 @@
 // A small stand-in for Grok's "grok/canvas" kit, enough to run the wallet in a normal browser. It answers every Facto call from
-// sample-data.json and saves nothing: reload the page and all is as before. Behaviour on a real phone in Grok can differ.
+// sample-data.json. What you save lasts until the page is loaded again. Behaviour on a real phone in Grok can differ.
 import { createElement, useEffect, useRef, useState } from 'react';
 import sample from './sample-data.json';
 
@@ -24,8 +24,25 @@ const payment = ({ cards, campaigns }: any) => ({
   campaigns: campaigns.map(terms),
 });
 
+// Cards added or removed in the wallet, kept in memory.
+const saveCards = ({ holdings = [], remove_holdings = [] }: any) => {
+  const { get_wallet: wallet, my_cards: mine }: any = sample;
+  const known = mine.cards_to_add.flatMap(({ brand, cards }) => cards.map((card) => ({ brand, card })));
+  for (const { product_id, version = null } of holdings) {
+    const { brand, card } = known.find((k) => k.card.product_id === product_id);
+    if (card.saved) continue;
+    card.saved = true;
+    wallet.holdings.push({ product_id, version, design: null });
+    mine.cards.push({ product_id, name: card.tier === brand ? brand : `${brand} ${card.tier}`, tier: null, is_default: false, campaigns: [] });
+  }
+  for (const { card } of known) if (remove_holdings.includes(card.product_id)) delete card.saved;
+  for (const [holder, key] of [[wallet, 'holdings'], [mine, 'cards']]) holder[key] = holder[key].filter((x) => !remove_holdings.includes(x.product_id));
+  return { status: 'saved' };
+};
+
 const answer = async (tool: string, args: any) => {
   await wait(120);
+  if (tool === 'save_profile') return saveCards(args);
   if (tool === 'get_context') return payment(sample.payments[args.merchant ?? 'store']);
   if (tool === 'get_my_cards') return sample.my_cards;
   if (tool === 'record_event') return { status: 'recorded', event_id: `sample-${Date.now()}` };

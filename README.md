@@ -12,6 +12,7 @@ A credit and crypto card wallet that opens inside a Grok Bot chat. It shows ever
 - **Extra earned.** What you got back this month beyond what your usual card would have paid.
 - **Worth a look.** Offers with the amount still left, benefits that changed, and where each card pays more.
 - **Settings.** Region, currency, time zone, alerts and what the Bot may do.
+- Add a card: search or browse every card Facto knows, choose the tier, and save several at once.
 - Add a purchase, and undo it, without leaving the chat.
 - The wallet's own words come in English and Chinese. The Bot picks the language of the chat.
 
@@ -56,7 +57,7 @@ npm install
 npm run preview
 ```
 
-Open <http://localhost:4173>. Add `?lang=zh` to see the wallet's own words in Chinese. The preview uses made-up data, needs no account and saves nothing. Card pictures are loaded from Facto's site, so without a network the cards show their names.
+Open <http://localhost:4173>. Add `?lang=zh` to see the wallet's own words in Chinese. The preview uses made-up data, needs no account and forgets what you save when the page reloads. Card pictures are loaded from Facto's site, so without a network the cards show their names.
 
 The preview replaces Grok's kit with a small stand-in, so check anything about scrolling, the keyboard or closing the Page in the real app.
 
@@ -98,7 +99,7 @@ The address names a commit, so later changes on `main` never reach a Bot by acci
 ## Limits
 
 - The wallet shows rates for four usual payments: $50 in a store, $40 of food delivery, a $30 ride and a $20 AI subscription. Ask the Bot about any other amount.
-- Adding a card or changing its tier is done in the chat.
+- Changing a card's tier is done in the chat.
 - Cashback figures are estimates based on published card terms. The card issuer decides what you are paid.
 
 ## Contributing

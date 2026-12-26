@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const FACTO = 'https://facto-agent-beta.vercel.app';
 const port = Number(process.env.PORT) || 4173;
 // The pictures of the sample cards, listed the way a Bot lists an owner's.
-const PICTURES = ['face-pulsar-ultra', 'face-ethena', 'face-ether-fi-luxe', 'face-infini--lite', 'face-kast-premium', 'face-kem--digital', 'face-plasma-platinum', 'icon-pulsar', 'icon-ethena', 'icon-ether-fi', 'icon-infini', 'icon-kast', 'icon-kem', 'icon-plasma'];
+const PICTURES = ['face-pulsar-ultra', 'face-ethena', 'face-ether-fi-luxe', 'face-infini--lite', 'face-kast-premium', 'face-kem--digital', 'face-plasma-platinum', 'icon-pulsar', 'icon-ethena', 'icon-ether-fi', 'icon-infini', 'icon-kast', 'icon-kem', 'icon-plasma', 'cards'];
 
 const wallet = async (lang) => {
   const out = await build({
@@ -38,6 +38,11 @@ createServer(async (req, res) => {
   try {
     if (url.pathname === '/') return send(200, 'text/html', (await readFile(`${root}preview/index.html`, 'utf8')).replace('/wallet.js', `/wallet.js?lang=${lang}`));
     if (url.pathname === '/wallet.js') return send(200, 'text/javascript', await wallet(lang));
+    if (url.pathname === '/picture/cards') {
+      const picture = await fetch(`${FACTO}/grok/cards.webp`);
+      if (!picture.ok) return send(404, 'text/plain', 'No such picture');
+      return res.writeHead(200, { 'content-type': 'image/webp' }).end(Buffer.from(await picture.arrayBuffer()));
+    }
     const [, kind, key] = /^\/picture\/(face|icon)-([a-z0-9-]+)$/.exec(url.pathname) ?? [];
     if (kind) {
       const picture = await fetch(kind === 'face' ? `${FACTO}/card-faces/${key}.webp` : `${FACTO}/card-icons/issuer/${key}.jpg`);

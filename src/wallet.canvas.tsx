@@ -100,6 +100,14 @@ nav button,.lit span{display:grid;justify-items:center;align-content:center;gap:
 .offer[data-on]{background:linear-gradient(#f3f3f3,#f3f3f3);color:var(--text)}.offer[data-on] i{background:#e2e2e2;font-weight:500;color:#444}.offer[data-on]>span:nth-of-type(2){color:var(--muted)}
 label{display:block;margin-top:14px;font-size:14px;font-weight:500}label input{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;border:0;border-radius:14px;background:#f5f5f5;font-size:16px;font-weight:400;appearance:none}
 .msg{margin-top:14px;font-size:14px;line-height:20px;color:var(--text)}.msg:empty{display:none}
+.find{flex:none;display:flex;align-items:center;gap:10px;height:46px;margin:4px 0 8px;padding:0 14px;border-radius:15px;background:linear-gradient(#f3f3f4,#f3f3f4);color:#8a8a90}.find:has(:focus-visible){outline:1.5px solid #c4c4c9;outline-offset:-1.5px}.find input{flex:1;min-width:0;height:46px;margin:0;padding:0;border-radius:0;background:none;color:var(--text);outline:none}.find input::placeholder{color:#8a8a90}
+.pick{flex:1;min-height:0;margin:0 -20px;padding:0 20px 8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.pick::-webkit-scrollbar{display:none}.pick>div+div{border-top:1px solid #f0f0f0}
+.brand{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 0;transition:opacity .2s}.brand:disabled{cursor:default}.brand:disabled>.mini{opacity:.45}.brand b{font-weight:500;font-size:16px;line-height:21px}.brand .grow>span{font-size:13px;line-height:18px;color:var(--muted)}
+.mini{flex:none;display:grid;place-items:center;width:66px;aspect-ratio:1.588;border-radius:7px;background:var(--cards,none) 0 0/800% auto no-repeat,linear-gradient(#ececee,#ececee);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.1);font-weight:600;color:#77777c}
+.tick{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #d4d4d8;color:transparent;transition:background-color .2s,scale .42s var(--press)}.brand[data-on] .tick{background:linear-gradient(#1c1c1c,#1c1c1c);box-shadow:none;color:#fff}.brand>svg{flex:none;color:#b0b0b6;transition:rotate .3s var(--ease)}.brand[data-open]>svg{rotate:90deg}.brand[data-more]:not([data-on])>.tick,.brand[data-on]>svg,.brand:disabled>.tick{display:none}
+.more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .36s var(--ease),opacity .24s}.more[data-open]{grid-template-rows:1fr;opacity:1}.more>div{min-height:0;overflow:hidden}.more p{padding:2px 0 8px;font-size:13px;line-height:18px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;padding:1px 1px 14px}.opts button{min-height:40px;padding:8px 15px;border-radius:20px;background:linear-gradient(#f3f3f4,#f3f3f4);font-size:15px;line-height:20px;transition:scale .42s var(--press)}.opts button:active:not(:disabled){scale:.95}.opts button[data-on]{background:linear-gradient(#1c1c1c,#1c1c1c);color:#fff}.opts button:disabled{color:#a4a4a9;cursor:default}
+.sheet[data-list]{display:flex;flex-direction:column}.sheet[data-list]>.btn{flex:none;min-height:52px;margin-top:10px;font-size:16px}.sheet[data-list]>.msg{flex:none;margin-top:10px}
 .toast{position:fixed;z-index:30;left:50%;bottom:96px;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:22px;background:linear-gradient(#222,#222);color:#fff;font-size:14px;line-height:20px;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateX(-50%)}.toast button{flex:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .full{display:grid;place-content:center;justify-items:center;gap:8px;padding:72px 28px;text-align:center}.full p{color:var(--muted);max-width:300px;text-wrap:balance}.full .btn{width:auto;margin-top:10px}
 .sk{border-radius:16px;background:linear-gradient(90deg,#ebebeb 25%,#f3f3f3 50%,#ebebeb 75%);background-size:200% 100%;animation:sk 1.4s linear infinite}@keyframes sk{to{background-position:-200% 0}}
@@ -117,6 +125,8 @@ label{display:block;margin-top:14px;font-size:14px;font-weight:500}label input{d
 const ISSUERS = ["binance","bingx","bitget-wallet","bybit","cashi","coca","crypto-com","decard","ethena","ether-fi","gate","infini","jupiter","kast","kem","metamask","minipay","morse","nexo","nsave","okx","plasma","pulsar","redotpay","solayer","solid","tangem","tria","tuyo","wirex"];
 // Pictures this Page may hold; only those of the owner's cards are uploaded.
 const ASSETS = ["asset:none"]; // pictures: the asset names uploaded to this Page, at most 20
+// asset:cards holds every card face on one picture, 8 to a row in this order: for the list of cards to add, and for a card without its own picture.
+const SHEET = ["binance","bybit","cashi","coca","crypto-com-basic","crypto-com-plus","crypto-com-private-500k","crypto-com-private-50k","crypto-com-pro","decard-luminaries","ethena-pay--pro","ethena-pay--vip","ethena","ether-fi-core","ether-fi-luxe","ether-fi-pinnacle","ether-fi-vip","infini--lite","infini--max","infini--pro","kast-premium","kast-private","kast-standard","kem--digital","kem--gold","kem--onyx","kem--white","metamask","minipay","morse","nexo","nsave-essential","nsave-prestige","nsave-pro","okx","plasma-platinum","plasma-premium","plasma-standard","pulsar-free","pulsar-pro","pulsar-ultra","redotpay","solayer","solid-core","solid-prime","solid-ultra","tangem-basic","tangem-plus","tria-lite","tria-max","tria-pro","tuyo","wirex-one-base","wirex-one-bespoke","wirex-one-elite","wirex-one-premium","wirex-one-private","bingx","bitget-wallet","gate","jupiter"];
 
 const mount = (dock, askPictures) => {
 const zh = LANG === 'zh', T = (a, b) => (zh ? a : b);
@@ -307,22 +317,48 @@ const gestures = () => {
 // ── Pictures: the kit's Image reads this Page's assets; its picture is used in the wallet ──
 const pics = {};
 const pictures = async (want) => {
-  const faces = want.map((p) => p.face).filter(Boolean);
+  const faces = want.map((p) => p.face).filter((n) => n && !n.startsWith('cut:'));
   const names = [...new Set([...faces, ...want.map((p) => p.icon).filter(Boolean)])];
   // Grok drops a picture it has no room for and never asks again, so they come three at a time and lost ones are asked for anew.
   (async () => {
     for (let round = 0; round < 4 && !gone; round++) for (let left = names.filter((n) => !pics[n]); left.length && !gone;) {
-      const some = left.splice(0, 3);
-      askPictures(Object.keys(pics)); await wait(30);
-      askPictures([...Object.keys(pics), ...some]);
+      const some = left.splice(0, 3), here = Object.keys(pics).filter((n) => n.startsWith('asset:'));
+      askPictures(here); await wait(30);
+      askPictures([...here, ...some]);
       for (let t = 0; t < 50 && !gone && some.some((n) => !pics[n]); t++) await wait(50);
     }
   })();
   for (let t = 0; t < 24 && !gone && faces.some((n) => !pics[n]); t++) await wait(50);
 };
+const CARDS = 'asset:cards', hasSheet = ASSETS.includes(CARDS);
+let sheetImage;
+/** The picture of all cards, once it is here: the list of cards to add draws from it through --cards. */
+const allCards = () => (sheetImage = sheetImage || (async () => {
+  if (!hasSheet) return null;
+  if (!pics[CARDS]) pictures([{ icon: CARDS }]);
+  for (let t = 0; t < 400 && !gone && !pics[CARDS]; t++) await wait(50);
+  if (!pics[CARDS]) { sheetImage = null; return null; }
+  const i = h('img', { src: pics[CARDS] }); await i.decode();
+  const root = document.documentElement.style, rows = Math.round(i.naturalHeight / (i.naturalWidth / 8 / 1.588));
+  root.setProperty('--cards', `url("${i.src}")`); root.setProperty('--rows', rows);
+  return { i, w: i.naturalWidth / 8, h: i.naturalHeight / rows };
+})().catch(() => (sheetImage = null)));
+/** A card just added has no picture of its own in this Page yet, so its face is cut out of that one. */
+const cutFaces = async (want) => {
+  const left = want.map((p) => p.face).filter((n) => n && n.startsWith('cut:') && !pics[n]);
+  if (!left.length) return;
+  const all = await allCards();
+  if (!all || gone) return;
+  for (const n of left) {
+    const at = SHEET.indexOf(n.slice(4)), c = document.createElement('canvas'); c.width = all.w; c.height = all.h;
+    c.getContext('2d').drawImage(all.i, (at % 8) * all.w, Math.floor(at / 8) * all.h, all.w, all.h, 0, 0, all.w, all.h);
+    const b = await new Promise((r) => c.toBlob(r)); if (b) pics[n] = URL.createObjectURL(b);
+  }
+  if (S.wallet && !S.busy && !over()) draw();
+};
 const readPictures = () => {
   let fresh = false;
-  for (const el of $$('#pics [data-name]')) { const i = $('img', el), src = i && i.src; if (src && /^(blob|data):/.test(src) && pics[el.dataset.name] !== src) { pics[el.dataset.name] = src; fresh = true; } }
+  for (const el of $$('#pics [data-name]')) { const i = $('img', el), src = i && i.src, n = el.dataset.name; if (src && /^(blob|data):/.test(src) && pics[n] !== src) { pics[n] = src; fresh = fresh || n !== CARDS; } }
   if (fresh && (S.wallet || S.preview) && !S.busy && !over()) draw();
 };
 
@@ -361,15 +397,22 @@ const why = (e) => {
   return T('没有收到 Facto 的回应。', 'Facto did not answer.');
 };
 /** A write that failed: says it was not saved only when that is certain. */
-const lost = (e) => why(e) + (['cancelled', 'declined', 'not_connected', 'not_allowed', 'rate_limited'].includes(e && e.code) ? T('这次没有保存。', ' Nothing was saved.') : T('不确定有没有保存，点刷新可以核对。', ' It may or may not be saved. Refresh to check.'));
+const lost = (e) => why(e) + (['cancelled', 'declined', 'not_connected', 'not_allowed', 'rate_limited'].includes(e && e.code) ? T('这次没有保存。', ' Nothing was saved.') : T('不确定有没有保存，刷新一下可以核对。', ' It may or may not be saved. Refresh to check.'));
 
 // ── Card pictures ──
 // The design they hold, their tier's, the card's own, else the one its issuer uses for every tier. Without a picture, the card shows its name.
 const DESIGNS = { kem: 'digital', infini: 'lite' };
 const known = (kind, names) => names.map((n) => ASSETS.find((a) => a.slice(6) === kind + '-' + n)).find(Boolean);
+const issuerOf = (pid) => ISSUERS.filter((x) => pid.startsWith(x)).sort((a, b) => b.length - a.length)[0];
+const faceNames = (pid, hold = {}) => { const issuer = issuerOf(pid); return DESIGNS[issuer] ? [`${issuer}--${hold.design}`, `${issuer}--${DESIGNS[issuer]}`] : [`${pid}--${hold.version}`, pid, issuer]; };
 const pictureOf = (pid) => {
-  const issuer = ISSUERS.filter((x) => pid.startsWith(x)).sort((a, b) => b.length - a.length)[0], hold = S.wallet.holdings.find((x) => x.product_id === pid) || {};
-  return { face: known('face', DESIGNS[issuer] ? [`${issuer}--${hold.design}`, `${issuer}--${DESIGNS[issuer]}`] : [`${pid}--${hold.version}`, pid, issuer]), icon: known('icon', [pid, issuer]) };
+  const names = faceNames(pid, S.wallet.holdings.find((x) => x.product_id === pid)), all = hasSheet && names.find((n) => SHEET.includes(n));
+  return { face: known('face', names) || (all && 'cut:' + all), icon: known('icon', [pid, issuerOf(pid)]) };
+};
+/** A small card for a list: its place on the picture of all cards, or the first letter of its name. */
+const mini = (pid, name) => {
+  const at = hasSheet ? SHEET.indexOf(faceNames(pid).find((n) => SHEET.includes(n))) : -1;
+  return h('span', { class: 'mini', 'aria-hidden': true, style: at < 0 ? 'background-image:none,linear-gradient(#ececee,#ececee)' : `background-position:${((at % 8) / 7) * 100}% calc(${Math.floor(at / 8)} * 100% / (var(--rows, 2) - 1)),0 0` }, at < 0 && name[0]);
 };
 const look = (pid) => { const p = pictureOf(pid), face = pics[p.face]; return { face, icon: pics[p.icon] || face }; };
 const img = (src, alt = '') => h('img', { src, alt });
@@ -378,7 +421,7 @@ const nameOf = (pid) => (S.cards.find((c) => c.product_id === pid) || { name: pi
 const faceIn = (c) => { const f = look(c.product_id).face; return f ? img(f, c.name) : h('span', { class: 'plain' }, icon(c.product_id, c.name), h('b', {}, c.name)); };
 
 // ── State ──
-const S = { page: 'home', pid: null, wallet: null, cards: [], sheet: null, added: [], alerts: null, scopes: null, busy: false, error: null };
+const S = { page: 'home', pid: null, wallet: null, cards: [], brands: [], sheet: null, added: [], alerts: null, scopes: null, busy: false, error: null };
 const load = async (first) => {
   S.busy = true; S.error = null; S.preview = false; if (first) draw(); else old = new Set(Object.keys(READS));
   try {
@@ -386,8 +429,9 @@ const load = async (first) => {
     const [wallet, cards] = await Promise.all([facto('get_wallet'), facto('get_my_cards')]);
     if (!Array.isArray(wallet.holdings) || !Array.isArray(cards.cards)) throw new Error('unexpected result');
     const sheet = sheetFrom(await more, cards.cards);
-    Object.assign(S, { wallet, cards: cards.cards, sheet });
-    await Promise.all([pictures(cards.cards.map((c) => pictureOf(c.product_id))), fit()]);
+    Object.assign(S, { wallet, cards: cards.cards, brands: (cards.cards_to_add || []).filter((b) => b.cards.length), sheet });
+    const want = cards.cards.map((c) => pictureOf(c.product_id));
+    await Promise.all([pictures(want), fit()]); cutFaces(want).then(() => hasSheet && !pics[CARDS] && !gone && pictures([{ icon: CARDS }]));
   } catch (e) { if (!S.wallet) { S.error = why(e); S.preview = !!e && e.code === 'not_allowed'; if (S.preview) pictures(COVER.map((face) => ({ face }))); } else toast(T('没能更新，现在显示的是刚才的数据。', 'Could not refresh. These are the earlier figures.')); }
   S.busy = false; if (over()) { const mine = turn; await wait(MS + 200); if (mine !== turn) return; } if (!gone) draw();
 };
@@ -515,7 +559,7 @@ const sheet = (title, sub, body, tall) => {
   seat();
   if (toastEl) toastEl.remove();
   const from = document.activeElement;
-  const veil = h('div', { class: 'veil' }), box = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1', 'data-touch': !!own, 'data-tall': !!tall && !!own, 'data-small': !!own && own < 600 });
+  const veil = h('div', { class: 'veil' }), box = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1', 'data-touch': !!own, 'data-tall': !!tall && !!own, 'data-list': tall === 'list', 'data-small': !!own && own < 600 });
   const close = (now) => {
     if (closeSheet !== close) return;
     closeSheet = null; veil.classList.remove('on'); box.classList.remove('on'); removeEventListener('keydown', key, true); document.documentElement.style.overflow = '';
@@ -532,7 +576,7 @@ const sheet = (title, sub, body, tall) => {
   hold(box, veil, close);
   veil.addEventListener('click', () => close()); addEventListener('keydown', key, true);
   document.body.append(veil, box); document.documentElement.style.overflow = 'hidden'; closeSheet = close;
-  measure().then(() => { box.style.bottom = innerHeight - V.bottom + (own ? 0 : 8) + 'px'; box.style[tall && own ? 'height' : 'maxHeight'] = V.bottom - V.top - 16 + 'px'; box.offsetHeight; if (closeSheet !== close) return; veil.classList.add('on'); box.classList.add('on'); ($('[data-first]', box) || box).focus({ preventScroll: true }); });
+  measure().then(() => { box.style.bottom = innerHeight - V.bottom + (own ? 0 : 8) + 'px'; box.style[tall === 'list' || (tall && own) ? 'height' : 'maxHeight'] = Math.min(V.bottom - V.top - 16, tall === 'list' && !own ? 720 : Infinity) + 'px'; box.offsetHeight; if (closeSheet !== close) return; veil.classList.add('on'); box.classList.add('on'); ($('[data-first]', box) || box).focus({ preventScroll: true }); });
   return close;
 };
 /** A sheet follows the finger down, leaves with a flick, and springs back when let go too early (the web's sheets.ts). */
@@ -673,6 +717,72 @@ const ask = (title, text, yes, run) => {
   const close = sheet(title, text, [msg, h('div', { class: 'two' }, no, ok)]);
 };
 
+// ── Adding cards: every card Facto knows, brand by brand; a brand with several tiers opens in place ──
+const squash = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const addCards = () => {
+  const title = T('添加新卡', 'Add a card');
+  if (!S.brands.length) return sheet(title, T('直接告诉 Bot 你有哪些卡，它会存好，再刷新一下就能看到。', 'Tell your Bot which cards you have. It saves them, and they show here after a refresh.'), []);
+  allCards();
+  const picks = new Map(), rows = [], save = h('button', { class: 'btn main' }), msg = h('p', { class: 'msg', role: 'alert' });
+  const count = () => { const n = picks.size; save.disabled = !n; save.textContent = n > 1 ? T(`添加这 ${n} 张卡`, `Add ${n} cards`) : T('添加', 'Add card'); };
+  const waits = (p) => p && p.card.ask && p.version === undefined;
+  let open = null;
+  const show = (row) => { const was = open; open = row; for (const r of [was, row]) if (r) r.paint(); if (row && row !== was) setTimeout(() => row.el.scrollIntoView({ block: 'nearest', behavior: still() ? 'instant' : 'smooth' }), 260); };
+  for (const b of S.brands) {
+    const free = b.cards.filter((c) => !c.saved), one = b.cards.length === 1, asks = !one || b.cards[0].ask, full = (c) => (c.tier && c.tier !== b.brand ? c.tier : '');
+    const row = { b, words: squash([b.brand, ...b.cards.map((c) => `${b.brand} ${c.tier}`), ...b.cards.map((c) => c.product_id)].join('|')) };
+    const pic = h('span', { style: 'display:contents' }), sub = h('span', {}), body = h('div', {}), more = h('div', { class: 'more' }, body);
+    const btn = h('button', { class: 'brand', type: 'button', 'data-more': !!asks, disabled: !free.length, onclick: () => {
+      if (document.activeElement && document.activeElement.matches('input') && own) document.activeElement.blur();
+      msg.textContent = '';
+      if (asks) return show(open === row ? null : row);
+      if (picks.has(b)) picks.delete(b); else picks.set(b, { card: b.cards[0] });
+      row.paint(); count();
+    } }, pic, h('span', { class: 'grow' }, h('b', {}, b.brand), sub), h('span', { class: 'tick', 'aria-hidden': true }, svg('check', 14)), asks && free.length > 0 && svg('next', 16));
+    const chip = (text, on, run, off) => h('button', { type: 'button', 'data-on': on, disabled: off, onclick: () => { msg.textContent = ''; run(); count(); } }, text);
+    row.paint = () => {
+      const p = picks.get(b), shown = p ? p.card : free[0] || b.cards[0], is = open === row, had = b.cards.filter((c) => c.saved);
+      const chosen = p && p.version && p.card.ask.options.find((o) => o.value === p.version);
+      if (pic.dataset.pid !== shown.product_id) { pic.dataset.pid = shown.product_id; pic.replaceChildren(mini(shown.product_id, b.brand)); }
+      sub.textContent = !free.length ? T('已经在钱包里', 'Already in your wallet') : p ? [full(p.card), chosen && chosen.label, waits(p) && T('还要选一项', 'One more choice')].filter(Boolean).join(' · ') : had.length ? T(`已有 ${had.map(full).join('、')}`, `You have ${had.map(full).join(', ')}`) : one ? full(b.cards[0]) : T(`${b.cards.length} 个等级`, `${b.cards.length} tiers`);
+      sub.style.display = sub.textContent ? '' : 'none';
+      for (const [el, k, v] of [[btn, 'on', p], [btn, 'open', is], [more, 'open', is]]) if (v) el.dataset[k] = ''; else delete el.dataset[k];
+      btn.ariaPressed = asks ? null : String(!!p); btn.ariaExpanded = asks ? String(is) : null; more.inert = !is;
+      const card = one ? b.cards[0] : p && p.card;
+      if (is) body.replaceChildren(...[
+        !one && h('p', {}, T('App 里显示的等级', 'Your tier, as shown in the card’s app')),
+        !one && h('div', { class: 'opts' }, b.cards.map((c) => chip(c.saved ? T(`${c.tier} 已有`, `${c.tier} saved`) : c.tier, p && p.card === c, () => { if (p && p.card === c) { picks.delete(b); return row.paint(); } picks.set(b, { card: c }); if (c.ask) row.paint(); else show(null); }, c.saved))),
+        card && card.ask && h('p', {}, card.ask.question),
+        card && card.ask && h('div', { class: 'opts' }, [...card.ask.options, { value: '', label: T('不确定', 'Not sure') }].map((o) => chip(o.label, p && p.version === o.value, () => { if (one && p && p.version === o.value) { picks.delete(b); return row.paint(); } picks.set(b, { card, version: o.value }); show(null); }))),
+      ].filter(Boolean));
+    };
+    row.el = h('div', {}, btn, more); row.paint(); rows.push(row);
+  }
+  const none = h('p', { class: 'none', style: 'padding:28px 0;text-align:center' }, T('Facto 还没有收录这张卡。', 'Facto does not have this card yet.')), list = h('div', { class: 'pick' }, rows.map((x) => x.el), none);
+  const find = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', placeholder: T('搜索卡或发卡方', 'Search cards'), 'aria-label': T('搜索卡或发卡方', 'Search cards'), enterKeyHint: 'search', 'data-first': !own });
+  const filter = () => { const q = squash(find.value); let n = 0; for (const x of rows) { const ok = x.words.includes(q); x.el.style.display = ok ? '' : 'none'; n += ok; } none.style.display = n ? 'none' : ''; list.scrollTop = 0; };
+  find.addEventListener('input', filter); find.addEventListener('keydown', enter(() => find.blur())); filter(); count();
+  save.addEventListener('click', async () => {
+    if (save.disabled) return;
+    const left = rows.find((x) => waits(picks.get(x.b)));
+    if (left) { find.value = ''; filter(); show(left); msg.textContent = T(`${left.b.brand} 还要选一项。`, `${left.b.brand} needs one more choice.`); return; }
+    const mine = [...picks.values()], ids = mine.map((p) => p.card.product_id);
+    save.disabled = true; save.textContent = T('正在添加', 'Adding'); msg.textContent = '';
+    try {
+      const r = await facto('save_profile', { source: 'user_confirm', holdings: mine.map((p) => ({ product_id: p.card.product_id, ...(p.version ? { version: p.version } : {}) })) });
+      if (r.status !== 'saved') { msg.textContent = T('Facto 没有保存，请刷新一下再试。', 'Facto did not save this. Refresh and try again.'); return count(); }
+      close(); await load();
+      toast(ids.length > 1 ? T(`已添加 ${ids.length} 张卡`, `${ids.length} cards added`) : T(`已添加 ${nameOf(ids[0])}`, `${nameOf(ids[0])} added`));
+      if (S.page !== 'home') return;
+      const els = ids.map((id) => $$('#app .c').find((x) => x.dataset.pid === id)).filter(Boolean);
+      if (!els.length) return;
+      toY(top() + els[0].getBoundingClientRect().top - V.top - 120, true);
+      if (!still()) els.forEach((x, i) => { const f = play(x, [{ opacity: 0, translate: '0 60px', scale: 0.94 }, { opacity: 1, translate: '0 0', scale: 1 }], { delay: 80 * i, fill: 'backwards' }); f.onfinish = () => f.cancel(); });
+    } catch (e) { msg.textContent = lost(e); count(); }
+  });
+  const close = sheet(title, null, [h('label', { class: 'find' }, svg('find', 18), find), list, msg, save], 'list');
+};
+
 // ── Pages ──
 const offers = (list) => h('div', { class: 'offers' }, list.map((c) => {
   const on = c.state === 'on', f = look(c.product_id).face;
@@ -691,7 +801,9 @@ const which = () => {
   ].flat(9).filter(Boolean));
 };
 const topBar = () => h('header', { class: 'top' }, logo(), h('span', {}, T('钱包', 'Wallet')), 
-  h('button', { class: 'round', 'aria-label': T('刷新', 'Refresh'), 'data-spin': S.busy, onclick: () => { if (!S.busy) refresh(); } }, svg('again')));
+  // A phone refreshes by pulling down; anywhere else that needs a button.
+  S.wallet && !(touch && own) && h('button', { class: 'round', 'aria-label': T('刷新', 'Refresh'), 'data-spin': S.busy, onclick: () => { if (!S.busy) refresh(); } }, svg('again')),
+  S.wallet && h('button', { class: 'round', 'aria-label': T('添加新卡', 'Add a card'), onclick: addCards }, svg('plus', 20)));
 const TABS = [['home', 'card', T('我的卡', 'My cards')], ['gain', 'pig', T('多赚了多少', 'Extra earned')], ['look', 'star', T('值得一看', 'Worth a look')], ['settings', 'gear', T('设置', 'Settings')]];
 const HOPS = { home: [{ rotate: '0deg' }, { rotate: '-14deg', scale: 1.12, offset: 0.3 }, { rotate: '0deg' }], gain: [{ translate: '0 0' }, { translate: '0 -6px', rotate: '-8deg', offset: 0.3 }, { translate: '0 0' }], look: [{ rotate: '0deg', scale: 0.7 }, { rotate: '90deg', scale: 1 }], settings: [{ rotate: '0deg' }, { rotate: '120deg' }] };
 // One bar for the whole wallet: a black capsule slides under the chosen tab, and a finger can drag it along the bar.
@@ -721,12 +833,12 @@ const mark = () => {
 };
 const home = () => {
   const e = S.sheet && S.sheet.groups && S.sheet.groups.everyday, ask = ((S.sheet && S.sheet.campaigns) || []).some((c) => c.state === 'ask');
-  if (!S.cards.length) return [topBar(), h('div', { class: 'full' }, h('h2', {}, T('还没有保存的卡', 'No saved cards yet')), h('p', {}, T('告诉 Bot 你有哪些卡，保存后点右上角刷新。', 'Tell your Bot which cards you have, then refresh this page.'))), tabs()];
+  if (!S.cards.length) return [topBar(), h('div', { class: 'full' }, h('h2', {}, T('还没有保存的卡', 'No saved cards yet')), h('p', {}, T('加上你手里的卡，就能看到每笔消费用哪张最划算。', 'Add the cards you hold to see which one to use for what.')), h('button', { class: 'btn main', onclick: addCards }, T('添加新卡', 'Add a card'))), tabs()];
   // The everyday card sits last, whole, as on the web.
   const list = [...S.cards].sort((a, b) => (a.is_default ? 1 : 0) - (b.is_default ? 1 : 0));
   return [topBar(), e && h('button', { class: 'note', onclick: which }, icon(e.product_id, e.name), h('span', { class: 'grow' }, h('b', {}, T(`用 ${e.name}`, `Use ${e.name}`)), h('span', {}, T(`平时付款约返 ${pct(e.rate)}`, `About ${pct(e.rate)} back on most payments`))), ask && h('i', { class: 'dot', title: T('有活动待确认', 'An offer needs an answer') }), svg('next')),
     h('div', { class: 'stack' }, list.map((c) => h('button', { class: 'c', 'aria-label': c.name, 'data-pid': c.product_id, onclick: () => openCard(c.product_id) }, faceIn(c)))),
-    h('p', { class: 'tip' }, T('加卡或换等级，直接告诉 Bot。', 'To add a card or change its tier, tell your Bot.')), tabs()];
+    h('p', { class: 'tip' }, T('换了等级，直接告诉 Bot。', 'If a card’s tier changes, tell your Bot.')), tabs()];
 };
 const cardPage = () => {
   const c = S.cards.find((x) => x.product_id === S.pid);
@@ -915,6 +1027,9 @@ export default function FactoWallet() {
       <Icon n="cut"><path d="M19 5L5 19"/><circle cx="6.500" cy="6.500" r="2.500"/><circle cx="17.500" cy="17.500" r="2.500"/></Icon>
       <Icon n="bag"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></Icon>
       <Icon n="del"><path d="M21 5H9.5a2 2 0 0 0-1.5.7L3 12l5 6.3a2 2 0 0 0 1.5.7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17.5 9.5l-5 5M12.5 9.5l5 5"/></Icon>
+      <Icon n="plus"><path d="M12 5v14M5 12h14"/></Icon>
+      <Icon n="check"><path d="M20 6L9 17l-5-5"/></Icon>
+      <Icon n="find"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></Icon>
       <Icon n="again"><path d="M21 12a9 9 0 11-2.6-6.4L21 8M21 3v5h-5"/></Icon>
       </div>
     </div>

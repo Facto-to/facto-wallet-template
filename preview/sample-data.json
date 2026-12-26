@@ -255,6 +255,510 @@
     "is_default": false,
     "campaigns": []
    }
+  ],
+  "cards_to_add": [
+   {
+    "brand": "Binance",
+    "cards": [
+     {
+      "product_id": "binance",
+      "tier": "Binance"
+     }
+    ]
+   },
+   {
+    "brand": "Bybit",
+    "cards": [
+     {
+      "product_id": "bybit-base",
+      "tier": "Base"
+     },
+     {
+      "product_id": "bybit-beta",
+      "tier": "Beta"
+     },
+     {
+      "product_id": "bybit-alpha",
+      "tier": "Alpha"
+     },
+     {
+      "product_id": "bybit-apex",
+      "tier": "Apex"
+     },
+     {
+      "product_id": "bybit-omega",
+      "tier": "Omega"
+     },
+     {
+      "product_id": "bybit-infinite",
+      "tier": "Infinite"
+     }
+    ]
+   },
+   {
+    "brand": "Cashi",
+    "cards": [
+     {
+      "product_id": "cashi",
+      "tier": "Cashi"
+     }
+    ]
+   },
+   {
+    "brand": "COCA",
+    "cards": [
+     {
+      "product_id": "coca-starter",
+      "tier": "Starter"
+     },
+     {
+      "product_id": "coca-standard",
+      "tier": "Standard"
+     },
+     {
+      "product_id": "coca-standard-plus",
+      "tier": "Standard+"
+     },
+     {
+      "product_id": "coca-premium",
+      "tier": "Premium"
+     },
+     {
+      "product_id": "coca-premium-plus",
+      "tier": "Premium+"
+     },
+     {
+      "product_id": "coca-elite",
+      "tier": "Elite"
+     }
+    ]
+   },
+   {
+    "brand": "Crypto.com",
+    "cards": [
+     {
+      "product_id": "crypto-com-basic",
+      "tier": "Basic"
+     },
+     {
+      "product_id": "crypto-com-plus",
+      "tier": "Plus"
+     },
+     {
+      "product_id": "crypto-com-pro",
+      "tier": "Pro"
+     },
+     {
+      "product_id": "crypto-com-private-50k",
+      "tier": "Private ($50,000 tier)"
+     },
+     {
+      "product_id": "crypto-com-private-500k",
+      "tier": "Private ($500,000 tier)"
+     }
+    ]
+   },
+   {
+    "brand": "DeCard",
+    "cards": [
+     {
+      "product_id": "decard-luminaries",
+      "tier": "Luminaries"
+     }
+    ]
+   },
+   {
+    "brand": "Ethena",
+    "cards": [
+     {
+      "product_id": "ethena-pay",
+      "tier": "Pay",
+      "ask": {
+       "question": "Your tier, as shown in the card’s app",
+       "options": [
+        {
+         "value": "standard",
+         "label": "Standard"
+        },
+        {
+         "value": "pro",
+         "label": "Pro"
+        },
+        {
+         "value": "vip",
+         "label": "VIP"
+        }
+       ]
+      },
+      "saved": true
+     }
+    ]
+   },
+   {
+    "brand": "ether.fi",
+    "cards": [
+     {
+      "product_id": "ether-fi-core",
+      "tier": "Core"
+     },
+     {
+      "product_id": "ether-fi-luxe",
+      "tier": "Luxe",
+      "saved": true
+     },
+     {
+      "product_id": "ether-fi-pinnacle",
+      "tier": "Pinnacle"
+     },
+     {
+      "product_id": "ether-fi-vip",
+      "tier": "VIP"
+     }
+    ]
+   },
+   {
+    "brand": "Infini",
+    "cards": [
+     {
+      "product_id": "infini-standard",
+      "tier": "Standard"
+     },
+     {
+      "product_id": "infini-professional",
+      "tier": "Professional",
+      "saved": true
+     },
+     {
+      "product_id": "infini-elite",
+      "tier": "Elite"
+     }
+    ]
+   },
+   {
+    "brand": "KAST",
+    "cards": [
+     {
+      "product_id": "kast-standard",
+      "tier": "Standard"
+     },
+     {
+      "product_id": "kast-premium",
+      "tier": "Premium",
+      "saved": true
+     },
+     {
+      "product_id": "kast-private",
+      "tier": "Private"
+     }
+    ]
+   },
+   {
+    "brand": "Kem",
+    "cards": [
+     {
+      "product_id": "kem-free",
+      "tier": "Free"
+     },
+     {
+      "product_id": "kem-plus",
+      "tier": "Plus"
+     },
+     {
+      "product_id": "kem-premium",
+      "tier": "Premium",
+      "saved": true
+     }
+    ]
+   },
+   {
+    "brand": "MetaMask",
+    "cards": [
+     {
+      "product_id": "metamask-international",
+      "tier": "International"
+     }
+    ]
+   },
+   {
+    "brand": "MiniPay",
+    "cards": [
+     {
+      "product_id": "minipay",
+      "tier": "MiniPay"
+     }
+    ]
+   },
+   {
+    "brand": "Morse",
+    "cards": [
+     {
+      "product_id": "morse",
+      "tier": "Morse",
+      "ask": {
+       "question": "Does the Morse app show cashback?",
+       "options": [
+        {
+         "value": "cashback",
+         "label": "With cashback"
+        },
+        {
+         "value": "standard",
+         "label": "No cashback"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "brand": "Nexo",
+    "cards": [
+     {
+      "product_id": "nexo-base",
+      "tier": "Base"
+     },
+     {
+      "product_id": "nexo-silver",
+      "tier": "Silver"
+     },
+     {
+      "product_id": "nexo-gold",
+      "tier": "Gold"
+     },
+     {
+      "product_id": "nexo-platinum",
+      "tier": "Platinum"
+     }
+    ]
+   },
+   {
+    "brand": "nsave",
+    "cards": [
+     {
+      "product_id": "nsave-essential",
+      "tier": "Essential"
+     },
+     {
+      "product_id": "nsave-pro",
+      "tier": "Pro"
+     },
+     {
+      "product_id": "nsave-prestige",
+      "tier": "Prestige"
+     }
+    ]
+   },
+   {
+    "brand": "OKX",
+    "cards": [
+     {
+      "product_id": "okx-non-vip",
+      "tier": "Regular"
+     },
+     {
+      "product_id": "okx-vip-1",
+      "tier": "VIP 1"
+     },
+     {
+      "product_id": "okx-vip-2",
+      "tier": "VIP 2"
+     },
+     {
+      "product_id": "okx-vip-3",
+      "tier": "VIP 3"
+     },
+     {
+      "product_id": "okx-vip-4",
+      "tier": "VIP 4+"
+     }
+    ]
+   },
+   {
+    "brand": "Plasma",
+    "cards": [
+     {
+      "product_id": "plasma-standard",
+      "tier": "Standard",
+      "ask": {
+       "question": "When did you join? It decides your rates",
+       "options": [
+        {
+         "value": "legacy",
+         "label": "Before November 11, 2026 · old rates still apply to you"
+        },
+        {
+         "value": "current",
+         "label": "November 11, 2026 or later · or your old rates have ended"
+        }
+       ]
+      }
+     },
+     {
+      "product_id": "plasma-premium",
+      "tier": "Premium",
+      "ask": {
+       "question": "When did you join? It decides your rates",
+       "options": [
+        {
+         "value": "legacy",
+         "label": "Before November 11, 2026 · old rates still apply to you"
+        },
+        {
+         "value": "current",
+         "label": "November 11, 2026 or later · or your old rates have ended"
+        }
+       ]
+      }
+     },
+     {
+      "product_id": "plasma-platinum",
+      "tier": "Platinum",
+      "ask": {
+       "question": "When did you join? It decides your rates",
+       "options": [
+        {
+         "value": "legacy",
+         "label": "Before November 11, 2026 · old rates still apply to you"
+        },
+        {
+         "value": "current",
+         "label": "November 11, 2026 or later · or your old rates have ended"
+        }
+       ]
+      },
+      "saved": true
+     }
+    ]
+   },
+   {
+    "brand": "Pulsar",
+    "cards": [
+     {
+      "product_id": "pulsar-free",
+      "tier": "Free"
+     },
+     {
+      "product_id": "pulsar-pro",
+      "tier": "Pro"
+     },
+     {
+      "product_id": "pulsar-ultra",
+      "tier": "Ultra",
+      "saved": true
+     }
+    ]
+   },
+   {
+    "brand": "RedotPay",
+    "cards": [
+     {
+      "product_id": "redotpay-standard",
+      "tier": "Standard"
+     },
+     {
+      "product_id": "redotpay-pro",
+      "tier": "Pro"
+     }
+    ]
+   },
+   {
+    "brand": "Solayer",
+    "cards": [
+     {
+      "product_id": "solayer-base",
+      "tier": "Base"
+     },
+     {
+      "product_id": "solayer-plus",
+      "tier": "Plus"
+     },
+     {
+      "product_id": "solayer-pro",
+      "tier": "Pro"
+     }
+    ]
+   },
+   {
+    "brand": "Solid",
+    "cards": [
+     {
+      "product_id": "solid-core",
+      "tier": "Core"
+     },
+     {
+      "product_id": "solid-prime",
+      "tier": "Prime"
+     },
+     {
+      "product_id": "solid-ultra",
+      "tier": "Ultra"
+     }
+    ]
+   },
+   {
+    "brand": "Tangem",
+    "cards": [
+     {
+      "product_id": "tangem-basic",
+      "tier": "Basic"
+     },
+     {
+      "product_id": "tangem-plus",
+      "tier": "Plus"
+     }
+    ]
+   },
+   {
+    "brand": "Tria",
+    "cards": [
+     {
+      "product_id": "tria-lite",
+      "tier": "Lite"
+     },
+     {
+      "product_id": "tria-pro",
+      "tier": "Pro"
+     },
+     {
+      "product_id": "tria-max",
+      "tier": "Max"
+     }
+    ]
+   },
+   {
+    "brand": "Tuyo",
+    "cards": [
+     {
+      "product_id": "tuyo",
+      "tier": "Tuyo"
+     }
+    ]
+   },
+   {
+    "brand": "Wirex",
+    "cards": [
+     {
+      "product_id": "wirex-one-base",
+      "tier": "Base"
+     },
+     {
+      "product_id": "wirex-one-premium",
+      "tier": "Premium"
+     },
+     {
+      "product_id": "wirex-one-elite",
+      "tier": "Elite"
+     },
+     {
+      "product_id": "wirex-one-private",
+      "tier": "Private"
+     },
+     {
+      "product_id": "wirex-one-bespoke",
+      "tier": "Bespoke"
+     }
+    ]
+   }
   ]
  },
  "payments": {
