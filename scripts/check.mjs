@@ -19,6 +19,7 @@ const checks = [
   ['imports only grok/canvas', [...code.matchAll(/^import .* from (["'])(.+)\1/gm)].every((m) => m[2] === 'grok/canvas')],
   ['definePage comes right after the import', /^import [^\n]+\n\s*export const page = definePage\(/m.test(code)],
   ...['innerHTML', 'setAttribute', 'matchMedia', 'prefers-color-scheme', '<form'].map((word) => [`no ${word}`, !code.includes(word)]),
+  ['every "asset:" text is a full asset name (Grok refuses the bare prefix)', !/["'`]asset:["'`$]/.test(code)],
   ['no fetch', !/\bfetch\(/.test(code)],
 ];
 for (const [what, ok] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'}  ${what}`);

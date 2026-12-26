@@ -313,12 +313,12 @@ const gestures = () => {
 // ── Pictures: the kit's Image reads this Page's assets; its picture is used in the wallet ──
 const pics = {};
 const pictures = async (want) => {
-  const upload = (n) => n && n.startsWith('asset:'), faces = want.map((p) => p.face).filter(upload);
+  const upload = (n) => ASSETS.includes(n), faces = want.map((p) => p.face).filter(upload);
   const names = [...new Set([...faces, ...want.map((p) => p.icon).filter(upload)])];
   // Grok drops a picture it has no room for and never asks again, so they come three at a time and lost ones are asked for anew.
   (async () => {
     for (let round = 0; round < 4 && !gone; round++) for (let left = names.filter((n) => !pics[n]); left.length && !gone;) {
-      const some = left.splice(0, 3), here = Object.keys(pics).filter((n) => n.startsWith('asset:'));
+      const some = left.splice(0, 3), here = Object.keys(pics).filter((n) => ASSETS.includes(n));
       askPictures(here); await wait(30);
       askPictures([...here, ...some]);
       for (let t = 0; t < 50 && !gone && some.some((n) => !pics[n]); t++) await wait(50);
