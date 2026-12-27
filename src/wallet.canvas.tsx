@@ -196,7 +196,10 @@ const sheetFrom = (answers, cards) => {
 };
 
 // ── The part of the page on the screen: in the phone app the frame is as tall as its content ──
-let V = { top: 0, bottom: innerHeight }, tapY = 0;
+let V = { top: 0, bottom: innerHeight }, tapY = 0, used = false;
+// The chat shows a Page as a wide, low picture, and may give it live answers: it gets the cover, not a wallet too small to use. A phone's
+// frame is narrower and an opened Page is taller; if a window is really this low, the first tap brings the wallet.
+const peek = () => !used && innerWidth > 500 && innerHeight < 420;
 const inset = (side) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--cursor-canvas-${side}-inset`)) || 0;
 const measure = async () => {
   const seen = await Promise.race([wait(90), new Promise((r) => { const o = new IntersectionObserver(([e]) => { o.disconnect(); r(e.intersectionRect); }); o.observe(document.documentElement); })]);
@@ -356,7 +359,7 @@ const cutFaces = async (want) => {
 const readPictures = () => {
   let fresh = false;
   for (const el of $$('#pics [data-name]')) { const i = $('img', el), src = i && i.src, n = el.dataset.name; if (src && /^(blob|data):/.test(src) && pics[n] !== src) { pics[n] = src; fresh = fresh || n !== CARDS; } }
-  if (fresh && (S.wallet || S.preview) && !S.busy && !over()) draw();
+  if (fresh && (peek() || ((S.wallet || S.preview) && !S.busy && !over()))) draw();
 };
 
 // ── Small helpers ──
@@ -421,7 +424,7 @@ const faceIn = (c) => { const f = look(c.product_id).face; return f ? img(f, c.n
 // ── State ──
 const S = { page: 'home', pid: null, wallet: null, cards: [], brands: [], sheet: null, draft: null, added: [], alerts: null, scopes: null, busy: false, error: null };
 const load = async (first) => {
-  S.busy = true; S.error = null; S.preview = false; if (first) draw(); else old = new Set(Object.keys(READS));
+  S.busy = true; S.error = null; S.preview = false; if (first) { if (peek()) pictures(COVER.map((face) => ({ face }))); draw(); } else old = new Set(Object.keys(READS));
   try {
     const more = Promise.all(KINDS_OF_PAYMENT.map((k) => facto(k.key).catch(() => null)));
     const [wallet, cards] = await Promise.all([facto('get_wallet'), facto('get_my_cards')]);
@@ -1013,9 +1016,11 @@ const cover = () => {
   return [h('div', { class: 'cover', role: 'img', 'aria-label': T('Facto 钱包，点开查看你的卡', 'Facto wallet. Open it to see your cards.') }, logo(), list.map((n, i) => h('div', { style: `transform:translateY(${i * 14.5}cqh) scale(${1 - 0.055 * (back - i)})` }, pics[n] && img(pics[n]))))];
 };
 const waiting = () => [topBar(), h('div', { class: 'sk', style: 'height:68px;margin:4px 16px 14px;border-radius:20px' }), h('div', { class: 'sk', style: 'aspect-ratio:1.586;margin:4px 16px;border-radius:12px' })];
+let shown = false;
 const draw = () => {
   document.body.dataset.page = S.wallet ? S.page : 'home';
-  const parts = S.preview ? cover()
+  const small = S.preview || peek(); shown = small;
+  const parts = small ? cover()
     : S.error ? [topBar(), h('div', { class: 'full' }, h('h2', {}, T('钱包没能打开', 'The wallet could not open')), h('p', {}, S.error), h('button', { class: 'btn main', onclick: () => load(true) }, T('再试一次', 'Try again')))]
     : !S.wallet ? waiting() : S.page === 'card' ? cardPage() : S.page === 'look' ? lookPage() : S.page === 'gain' ? gainPage() : S.page === 'settings' ? settingsPage() : home();
   const app = document.getElementById('app'), had = new Map(), all = parts.filter(Boolean), low = all.filter((p) => p.matches('nav,.dock'));
@@ -1028,15 +1033,16 @@ const draw = () => {
 };
 
 document.documentElement.lang = LANG;
-const tap = (e) => { tapY = e.clientY; };
-document.addEventListener('pointerdown', tap, true);
+const turned = () => { if (shown !== (S.preview || peek()) && !over()) draw(); };
+const tap = (e) => { tapY = e.clientY; used = true; turned(); };
+document.addEventListener('pointerdown', tap, true); addEventListener('resize', turned);
 const watch = new MutationObserver(readPictures);
 watch.observe($('#pics'), { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
 const drop = gestures();
 // The kit's bar keeps the dock on the screen; its own white box is not needed.
 for (let el = dock.parentElement; el && !el.contains(port); el = el.parentElement) for (const [k, v] of [['background', 'none'], ['border', '0'], ['box-shadow', 'none'], ['padding', '0'], ['backdrop-filter', 'none'], ['overflow', 'visible']]) el.style.setProperty(k, v, 'important');
 load(true);
-return () => { gone = true; drop(); stop(); if (closeSheet) closeSheet(true); if (toastEl) toastEl.remove(); watch.disconnect(); document.removeEventListener('pointerdown', tap, true); style.remove(); };
+return () => { gone = true; drop(); stop(); if (closeSheet) closeSheet(true); if (toastEl) toastEl.remove(); watch.disconnect(); document.removeEventListener('pointerdown', tap, true); removeEventListener('resize', turned); style.remove(); };
 };
 
 const Icon = ({ n, children }) => <svg data-n={n} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
