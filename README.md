@@ -86,9 +86,19 @@ Grok refuses Pages that use `innerHTML`, `setAttribute`, `matchMedia`, `prefers-
 
 1. Edit `src/wallet.canvas.tsx`, run `npm run build`, and commit `src/` and `dist/`.
 2. In `template/wallet-page.md`, put that commit's full hash in the address and the new checksum next to it.
-3. Run `npm run check` and commit.
+3. Add a line to the [changelog](#changelog), run `npm run check` and commit.
 
 The address names a commit, so later changes on `main` never reach a Bot by accident. Bots also check the checksum and refuse a file that differs. A wallet that is already in someone's chat stays as it is until its owner asks the Bot to rebuild it.
+
+## Changelog
+
+Newest first, in Beijing time (UTC+8). Template versions are the ones Grok shows for the published template.
+
+| Date | What changed | Template | Commit |
+|---|---|---|---|
+| 2026-12-26 21:02 | Add cards from the wallet: search or browse, pick several tiers of one brand, and save them at once. Region, currency and time zone are picked from lists. | 8 | `557a24e` |
+| 2026-12-26 03:29 | Fixed: a new Bot could open an older wallet made by another Bot instead of building its own. | 6 | `cc04b2e` |
+| 2026-12-26 02:36 | First public version. | 4 | `4a2abc1` |
 
 ## Privacy
 
