@@ -96,6 +96,7 @@ Newest first, in Beijing time (UTC+8). Template versions are the ones Grok shows
 
 | Date | What changed | Template | Commit |
 |---|---|---|---|
+| 2026-12-28 13:10 | The preview in the chat always shows the card cover, without the menu bar. Tap it to open the full wallet. | 9 | `e25cf81` |
 | 2026-12-26 21:02 | Add cards from the wallet: search or browse, pick several tiers of one brand, and save them at once. Region, currency and time zone are picked from lists. | 8 | `557a24e` |
 | 2026-12-26 03:29 | Fixed: a new Bot could open an older wallet made by another Bot instead of building its own. | 6 | `cc04b2e` |
 | 2026-12-26 02:36 | First public version. | 4 | `4a2abc1` |
