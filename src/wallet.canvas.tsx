@@ -206,7 +206,7 @@ const measure = async () => {
   let top = inset('top'), bottom = innerHeight - inset('bottom');
   if (seen && seen.height > 200) { top = Math.max(top, seen.top); bottom = Math.min(bottom, seen.bottom); }
   if (innerWidth < 600 && bottom - top > 1000) { top = Math.max(top, Math.min(tapY - 310, bottom - 620)); bottom = top + 620; }
-  if (own) { top = port.getBoundingClientRect().top; bottom = top + own; }
+  if (own) { seat(); top = port.getBoundingClientRect().top; bottom = top + own; }
   V = { top, bottom };
 };
 
@@ -221,14 +221,16 @@ const toTop = () => { toY(0); if (!own && V.top > inset('top') + 1) document.doc
 // The app counts the strip behind its own title bar as visible, so the first measure can be too tall; whatever hangs below the screen can be
 // scrolled up and shows as an empty white strip. The bar at the bottom is put on the visible screen by Grok itself, a fixed step above its end,
 // so while the page has just opened and nobody has touched it, the bar tells where the screen really ends.
-let foot = 42, settling = 0;
+// Opened while the chat's keyboard is still up, the page sees a shorter screen; the bar moves down once the keyboard is gone, and the wallet
+// grows with it, or its sheets would end above the bottom of the screen.
+let foot = 42, settling = 0, seenTall = 0;
 const seat = () => {
   if (!own) return;
   const d = dock.getBoundingClientRect(), low = d.bottom - port.getBoundingClientRect().top;
   if (d.height < 40) return;
-  if (performance.now() < settling && low > 300 && low <= own) {
-    const step = Math.max(screen.height, screen.width) / Math.min(screen.height, screen.width) > 2 ? 50 : 16;
-    if (low + step < own - 2) { own = Math.floor(low + step); port.style.height = own + 'px'; measure(); }
+  const step = Math.max(screen.height, screen.width) / Math.min(screen.height, screen.width) > 2 ? 50 : 16, end = Math.min(Math.floor(low + step), Math.floor(seenTall - inset('bottom')));
+  if (low > 300 && (end > own + 2 || (performance.now() < settling && low <= own))) {
+    if (Math.abs(end - own) > 2) { own = end; port.style.height = own + 'px'; const box = $('.sheet.on'); if (box) box.style.bottom = innerHeight - port.getBoundingClientRect().top - own + 'px'; else measure(); }
     foot = own - low;
   }
   for (const [k, v] of [['foot', foot], ['dock', foot + d.height]]) document.documentElement.style.setProperty('--' + k, Math.round(v) + 'px');
@@ -242,8 +244,8 @@ const fit = async () => {
   const box = await Promise.race([wait(300), new Promise((r) => { const o = new IntersectionObserver(([e]) => { o.disconnect(); r(e.intersectionRect); }); o.observe(port); })]);
   port.style.minHeight = '';
   if (gone || !box || box.height < 380 || box.height > 1300) return;
-  own = Math.floor(box.height - inset('bottom')); port.style.height = own + 'px'; port.dataset.own = '';
-  settling = performance.now() + 2600; await measure(); toY(0); for (const t of [150, 500, 1100, 2000]) setTimeout(seat, t);
+  seenTall = box.height; own = Math.floor(box.height - inset('bottom')); port.style.height = own + 'px'; port.dataset.own = '';
+  settling = performance.now() + 2600; await measure(); toY(0); for (const t of [150, 500, 1100, 2000, 3000, 4500, 7000]) setTimeout(seat, t);
 };
 const refit = () => { if (Math.abs(innerWidth - wide) < 60) return; wide = innerWidth; own = 0; fitted = false; delete port.dataset.own; port.style.height = ''; fit(); };
 const lower = () => { const app = $('#app'); delete app.dataset.back; app.style.translate = ''; for (const k of ['--dim', '--small']) app.style.removeProperty(k); };
