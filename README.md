@@ -96,6 +96,7 @@ Newest first, in Beijing time (UTC+8). Template versions are the ones Grok shows
 
 | Date | What changed | Template | Commit |
 |---|---|---|---|
+| 2027-01-01 20:44 | Fixed: a wallet opened while the chat's keyboard was still up stayed too short, so its sheets ended above the bottom of the screen. | 11 | `58e1999` |
 | 2027-01-01 15:47 | Cards under What changed show short labels that fit, and the same sentence is no longer shown twice after a tap. | 10 | `b58c375` |
 | 2026-12-28 13:10 | The preview in the chat always shows the card cover, without the menu bar. Tap it to open the full wallet. | 9 | `e25cf81` |
 | 2026-12-26 21:02 | Add cards from the wallet: search or browse, pick several tiers of one brand, and save them at once. Region, currency and time zone are picked from lists. | 8 | `557a24e` |
